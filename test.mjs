@@ -502,5 +502,37 @@ const korridor = [];
   });
 ok('Jeder Steigerungsschritt liegt zwischen 2 und 10 Prozent', korridor.length === 0, korridor.join(', '));
 
+
+/* ---------- 19. Liegestütz-Progression ---------- */
+section('19. Liegestütz-Progression');
+ok('Liegestütz mit Weste existiert und steigert über Last',
+   !!EXERCISES.pushup_weighted && EXERCISES.pushup_weighted.progress.mode === 'load');
+ok('Westenlast bleibt innerhalb der 20-kg-Weste', EXERCISES.pushup_weighted.progress.max <= 20);
+
+const pushVariante = w => {
+  const s2 = WEEKS[w - 1].sessions.find(x => x.id === 'push');
+  return s2 ? s2.items.filter(i => ['archer_pushup', 'pushup_weighted'].includes(i.ex)) : [];
+};
+
+// Block 1 darf keinen Archer mehr enthalten
+ok('Block 1 ohne Archer',
+   [1, 2, 3, 4].every(w => pushVariante(w).every(i => i.ex === 'pushup_weighted')));
+ok('Block 1 steigert über die Weste',
+   [1, 2, 3].map(w => pushVariante(w)[0].load).every((v, i, a) => i === 0 || v > a[i - 1]),
+   JSON.stringify([1, 2, 3].map(w => pushVariante(w)[0].load)));
+
+// Archer erst ab Block 2 und mit moderater Wiederholungszahl
+ok('Archer erscheint erst in Block 2',
+   [6, 7, 8, 9].some(w => pushVariante(w).some(i => i.ex === 'archer_pushup')));
+const archerWdh = [6, 7, 8, 9].flatMap(w => pushVariante(w).filter(i => i.ex === 'archer_pushup').map(i => i.reps));
+ok('Archer nie über 8 Wiederholungen je Seite', archerWdh.every(r => r <= 8), JSON.stringify(archerWdh));
+ok('Archer startet bei höchstens 6', Math.min(...archerWdh) <= 6);
+ok('Archer steigt innerhalb von Block 2',
+   archerWdh[archerWdh.length - 1] > archerWdh[0], JSON.stringify(archerWdh));
+
+// Druckvolumen bleibt in jeder Trainingswoche erhalten
+ok('Jede Trainingswoche hat Liegestützarbeit',
+   [1,2,3,4,6,7,8,9,11,12,13].every(w => pushVariante(w).length > 0));
+
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

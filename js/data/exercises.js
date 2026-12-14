@@ -102,6 +102,12 @@ export const EXERCISES = {
     desc: 'Weste teilweise beladen, gleiche Tiefe wie ohne. Wenn die Schulter zwickt, Tiefe reduzieren statt Gewicht.',
     link: yt('weighted dips technique')
   },
+  pushup_weighted: {
+    name: 'Liegestütz mit Weste', group: 'push',
+    progress: { mode: 'load', step: 2.5, min: 0, max: 20 },
+    desc: 'Normaler Liegestütz mit beladener Gewichtsweste, Körper in einer Linie, Ellbogen etwa 45 Grad zum Rumpf. Steigert wie Dips über die Last und lässt sich damit sauber dosieren — im Gegensatz zum Archer, bei dem der Sprung von beidarmig auf fast einarmig kaum regelbar ist.',
+    link: yt('weighted push up vest form')
+  },
   archer_pushup: {
     name: 'Archer-Liegestütz', group: 'push',
     progress: { mode: 'reps', step: 1, min: 4, max: 15 },

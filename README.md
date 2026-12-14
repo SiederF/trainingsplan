@@ -208,3 +208,15 @@ schaltet die App still auf einen flüchtigen Speicher um und weist darauf hin.
 - Die Schriftart lädt beim ersten Aufruf von Google Fonts und wird danach
   mitgecacht. Wer das vermeiden will, entfernt die beiden `<link>`-Zeilen in
   `index.html`; die App nutzt dann die Systemschrift.
+
+
+## Langhantel: Lastangaben
+
+Alle Vorgaben für SZ-Übungen verstehen sich **inklusive Stangengewicht**.
+Eine SZ-Stange wiegt selbst 7 bis 10 kg — wer nur die Scheiben zählt,
+trainiert mit anderen Zahlen als in der App stehen.
+
+Die Startlasten sind bewusst konservativ gesetzt. Sind sie zu leicht,
+greift die 2-für-2-Regel und korrigiert sie innerhalb von zwei Einheiten
+nach oben; umgekehrt stuft die App zurück. Lieber zwei Einheiten zu leicht
+als eine Zerrung in der ersten Woche mit neuem Gerät.

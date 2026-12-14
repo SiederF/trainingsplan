@@ -384,5 +384,68 @@ warf = false;
 try { neuerEintrag({ grad: '7a', ergebnis: 'quatsch' }); } catch { warf = true; }
 ok('Unbekanntes Ergebnis wird abgelehnt', warf);
 
+
+/* ---------- 17. SZ-Langhantel ---------- */
+section('17. SZ-Langhantel');
+const SZ = ['sz_curl', 'sz_skull', 'sz_press', 'sz_row', 'sz_reverse_curl'];
+SZ.forEach(id => {
+  ok('Übung vorhanden: ' + id, !!EXERCISES[id]);
+  ok(id + ' steigert über Last', EXERCISES[id].progress.mode === 'load');
+  ok(id + ' nennt Stangengewicht im Text oder hat sinnvolle Untergrenze',
+     EXERCISES[id].progress.min >= 10);
+});
+
+// Verfügbar sind rund 50 kg: SZ-Stange (bis 30 kg) plus 20 kg Kurzhantelscheiben.
+const VERFUEGBAR = 50;
+const szImPlan = [];
+WEEKS.forEach(w => w.sessions.forEach(s2 => s2.items.forEach(i => {
+  if (SZ.includes(i.ex)) szImPlan.push({ w: w.n, ex: i.ex, load: i.load });
+})));
+ok('SZ-Übungen kommen im Plan vor', szImPlan.length > 0, szImPlan.length + ' Einträge');
+ok('Keine Planvorgabe über dem verfügbaren Gewicht',
+   szImPlan.every(x => x.load <= VERFUEGBAR),
+   JSON.stringify(szImPlan.filter(x => x.load > VERFUEGBAR)));
+ok('Jede SZ-Vorgabe hat eine Last', szImPlan.every(x => typeof x.load === 'number' && x.load > 0));
+
+// Obergrenzen dürfen das Gerät nicht überschreiten
+SZ.forEach(id => ok(id + ' Obergrenze passt zum Equipment',
+  EXERCISES[id].progress.max <= 60));
+
+// Schulterdrücken muss über die vier Wochen von Block 2 steigen
+const pressLasten = [6, 7, 8, 9].map(n =>
+  WEEKS[n - 1].sessions.find(s2 => s2.id === 'push').items.find(i => i.ex === 'sz_press')?.load);
+ok('Schulterdrücken steigt über Block 2',
+   pressLasten.every((v, i) => i === 0 || v >= pressLasten[i - 1]) &&
+   pressLasten[3] > pressLasten[0], JSON.stringify(pressLasten));
+
+// Die alten Kurzhantel-Platzhalter dürfen nicht mehr im Plan stehen
+const ALT = ['db_press', 'hammer_curl', 'db_curl', 'tri_ext', 'wrist_curl', 'row_db'];
+const resteAlt = [];
+WEEKS.forEach(w => w.sessions.forEach(s2 => s2.items.forEach(i => {
+  if (ALT.includes(i.ex)) resteAlt.push('W' + w.n + ' ' + i.ex);
+})));
+ok('Keine Kurzhantel-Platzhalter mehr im Plan', resteAlt.length === 0, resteAlt.join(', '));
+
+// Keine Übung darf zweimal in derselben Einheit stehen
+const doppeltSz = [];
+WEEKS.forEach(w => w.sessions.forEach(s2 => {
+  const z = {};
+  s2.items.forEach(i => { z[i.ex] = (z[i.ex] || 0) + 1; });
+  Object.entries(z).filter(([, n]) => n > 1).forEach(([k]) => doppeltSz.push(`W${w.n} ${s2.id} ${k}`));
+}));
+ok('Keine Übung doppelt in einer Einheit', doppeltSz.length === 0, doppeltSz.join(', '));
+
+// Muskelabdeckung muss trotz Austausch erhalten bleiben
+['pull', 'push', 'prehab'].forEach(g => {
+  const gedeckt = WEEKS.every(w => {
+    const gr = new Set();
+    w.sessions.forEach(s2 => s2.items.forEach(i => {
+      const ex = getExercise(i.ex); if (ex) gr.add(ex.group);
+    }));
+    return gr.has(g);
+  });
+  ok('Jede Woche deckt ' + g + ' weiterhin ab', gedeckt);
+});
+
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

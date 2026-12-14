@@ -27,7 +27,7 @@ import { aktuelleLast } from './core/metrics.js';
 import * as rehab from './core/rehab.js';
 
 /** Wird bei jeder Veröffentlichung hochgezählt, zusammen mit CACHE in sw.js. */
-export const APP_VERSION = '1.7.1';
+export const APP_VERSION = '1.8.0';
 
 /* Icons als SVG statt als Schriftzeichen: Zeichen wie ▤ oder ⚙ werden je
    nach Gerät unterschiedlich oder gar nicht dargestellt. */
@@ -50,6 +50,7 @@ const app = {
   workout: null,
   summary: null,
   pending: null,        // Einheit wartet auf die Tagesform-Abfrage
+  resume: null,         // unterbrochene Einheit, die fortgesetzt werden kann
   climbForm: false,     // Eingabemaske für einen Boulder offen
   wakeText: '',
   syncStatus: null,
@@ -107,6 +108,13 @@ function finishWorkout() {
 }
 
 function abortWorkout() {
+  const saetze = app.workout ? app.workout.erfassteSaetze() : 0;
+  if (saetze && !confirm(
+      `${saetze} erfasste ${saetze === 1 ? 'Satz geht' : 'Sätze gehen'} verloren. ` +
+      'Willst du stattdessen speichern? Dann brich hier ab und nutze "Training speichern".')) {
+    return;
+  }
+  if (app.workout) app.workout.verwerfen();
   app.workout = null;
   wake.release();
   render();
@@ -123,6 +131,7 @@ function render() {
   const chips = $('#weekchips');
   const strip = $('#daystrip');
   const inWorkout = Boolean(app.workout || app.summary || app.pending || app.climbForm);
+
   const showPlanNav = app.tab === 'plan' && !inWorkout;
 
   chips.hidden = !showPlanNav;
@@ -150,6 +159,22 @@ function render() {
   });
 
   const root = main();
+
+  if (app.resume && !app.workout) {
+    const z = app.resume;
+    const saetze = (z.results || []).reduce((n, r) => n + r.length, 0);
+    root.appendChild(el('div.note.note--warn', { style: 'margin-bottom:16px' },
+      el('strong', { text: 'Unterbrochene Einheit. ' }),
+      `Woche ${z.week}, ${saetze} ${saetze === 1 ? 'Satz' : 'Sätze'} erfasst. Fortsetzen oder verwerfen?`,
+      el('div.btnrow', {},
+        el('button.btn.btn--primary.btn--sm', { type: 'button', text: 'Fortsetzen', onclick: wiederaufnehmen }),
+        el('button.btn.btn--sm.btn--ghost', {
+          type: 'button', text: 'Verwerfen',
+          onclick: () => { store.clearActive(); app.resume = null; render(); }
+        })
+      )
+    ));
+  }
 
   if (app.updateReady) {
     root.appendChild(el('div.note', { style: 'margin-bottom:16px' },
@@ -457,12 +482,37 @@ function buildNav() {
   });
 }
 
+/**
+ * Eine unterbrochene Einheit anbieten. Das Betriebssystem schließt Apps
+ * im Hintergrund ohne Vorwarnung — ohne dieses Angebot wäre die Arbeit weg.
+ */
+function wiederaufnahmePruefen() {
+  const z = store.loadActive();
+  if (!z || !z.items) return;
+  const stunden = (Date.now() - new Date(z.startedAt).getTime()) / 3600000;
+  if (stunden > 12) { store.clearActive(); return; }   // zu alt, um sinnvoll zu sein
+  app.resume = z;
+}
+
+function wiederaufnehmen() {
+  const z = app.resume;
+  app.resume = null;
+  const wk = WEEKS[Math.min(z.week, WEEKS.length) - 1];
+  const session = wk.sessions.find(s2 => s2.id === z.sessionId);
+  if (!session) { store.clearActive(); render(); return; }
+  app.workout = createWorkout(wk, session, z.readiness, z);
+  sound.unlock();
+  wake.acquire();
+  render();
+}
+
 function init() {
   if (!app.settings.startedAt) {
     app.settings.startedAt = new Date().toISOString();
     store.saveSettings(app.settings);
   }
   sound.setEnabled(app.settings.sound);
+  wiederaufnahmePruefen();
 
   // Dauerhaften Speicher anfordern. Ohne das räumt Safari Daten von Seiten
   // weg, die sieben Tage nicht geöffnet wurden, und Android bei knappem

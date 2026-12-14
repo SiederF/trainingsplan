@@ -208,7 +208,11 @@
   position: absolute; inset: 0; display: grid; place-items: center;
   font-size: var(--fs-huge); font-weight: var(--fw-semi); letter-spacing: -.02em;
 }
-.overlay__label { color: var(--c-text-muted); font-size: var(--fs-sm); max-width: 24em; }
+.overlay__label {
+  color: var(--c-text-muted); font-size: var(--fs-sm); max-width: 26em;
+  white-space: pre-line; line-height: 1.45;
+}
+.overlay__label strong { color: var(--c-text); }
 .overlay__wake { font-size: var(--fs-xs); color: var(--c-text-dim); }
 
 /* ---------- Fortschritt ---------- */

@@ -101,6 +101,12 @@ export function addBoulder(eintrag) {
   write('boulders', list.slice(-1000));
 }
 
+/* Laufende Einheit. Wird nach jedem Satz geschrieben, damit ein
+   Schliessen der App durch das Betriebssystem nichts kostet. */
+export const loadActive  = () => read('activeWorkout', null);
+export const saveActive  = z => write('activeWorkout', z);
+export const clearActive = () => remove('activeWorkout');
+
 export function removeBoulder(at) {
   write('boulders', loadBoulders().filter(e => e.at !== at));
 }
@@ -139,5 +145,5 @@ export function importAll(data) {
 }
 
 export function resetAll() {
-  ['settings', 'levels', 'log', 'completed', 'rehab', 'weights', 'boulders'].forEach(remove);
+  ['settings', 'levels', 'log', 'completed', 'rehab', 'weights', 'boulders', 'activeWorkout'].forEach(remove);
 }

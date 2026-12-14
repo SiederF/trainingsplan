@@ -9,7 +9,7 @@
 import { applyLevel, effectiveLevel, evaluate, mitSperre } from './progression.js';
 import { anpassen, istFinger, SPERRE_EINHEITEN } from './readiness.js';
 import { loadLevels, saveLevels, appendLog, loadCompleted, saveCompleted,
-         loadRehab, saveRehab } from './storage.js';
+         loadRehab, saveRehab, saveActive, clearActive } from './storage.js';
 import { begrenzen, nachEinheit } from './rehab.js';
 import { getExercise } from '../data/exercises.js';
 
@@ -23,7 +23,8 @@ export function zielwert(item) {
   return 1;
 }
 
-export function createWorkout(week, session, readiness = { form: 'normal', finger: 'frei' }) {
+export function createWorkout(week, session, readiness = { form: 'normal', finger: 'frei' }, wiederaufnahme = null) {
+  if (wiederaufnahme) return aufsetzen(wiederaufnahme);
   const levels = loadLevels();
   const now = Date.now();
 
@@ -53,6 +54,16 @@ export function createWorkout(week, session, readiness = { form: 'normal', finge
     startedAt: new Date().toISOString()
   };
 
+  return steuerung(state);
+}
+
+/** Aus einem gesicherten Zustand weitermachen. */
+function aufsetzen(zustand) { return steuerung(zustand); }
+
+function steuerung(state) {
+  const sichern = () => saveActive(state);
+  sichern();
+
   const current = () => state.items[state.index] || null;
   const currentResults = () => state.results[state.index] || [];
 
@@ -69,11 +80,13 @@ export function createWorkout(week, session, readiness = { form: 'normal', finge
       done: Number(done),
       rating: rating || 'ok'
     });
+    sichern();
   }
 
   function undoSet() {
     const r = state.results[state.index];
     if (r && r.length) r.pop();
+    sichern();
   }
 
   const exerciseComplete = () => setsDone() >= setsTotal();
@@ -81,20 +94,25 @@ export function createWorkout(week, session, readiness = { form: 'normal', finge
 
   function nextExercise() {
     if (isLastExercise()) return false;
-    state.index += 1;
+    state.index += 1; sichern();
     return true;
   }
 
   function prevExercise() {
     if (state.index === 0) return false;
-    state.index -= 1;
+    state.index -= 1; sichern();
     return true;
   }
 
   function gotoExercise(i) {
-    if (i >= 0 && i < state.items.length) { state.index = i; return true; }
+    if (i >= 0 && i < state.items.length) { state.index = i; sichern(); return true; }
     return false;
   }
+
+  /** Wurde überhaupt etwas erfasst? Entscheidet, ob Abbrechen weh tut. */
+  const hatDaten = () => state.results.some(r => r.length > 0);
+
+  const erfassteSaetze = () => state.results.reduce((n, r) => n + r.length, 0);
 
   /**
    * Einheit abschließen: Level anpassen, Log schreiben, als erledigt
@@ -166,13 +184,15 @@ export function createWorkout(week, session, readiness = { form: 'normal', finge
     completed[state.week + '.' + state.sessionId] = stamp;
     saveCompleted(completed);
 
+    clearActive();
     return anpassungen;
   }
 
   return {
     state, current, currentResults, setsTotal, setsDone, isCountable,
-    recordSet, undoSet, exerciseComplete, isLastExercise,
-    nextExercise, prevExercise, gotoExercise, finish
+    recordSet, undoSet, exerciseComplete, isLastExercise, hatDaten, erfassteSaetze,
+    nextExercise, prevExercise, gotoExercise, finish,
+    verwerfen: () => clearActive()
   };
 }
 

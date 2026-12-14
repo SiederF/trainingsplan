@@ -117,10 +117,27 @@ export function renderRunner(root, ctx) {
         type: 'button',
         text: item.rest && erledigt + 1 < gesamt ? `Satz abhaken · ${pauseText}` : 'Satz abhaken',
         onclick: () => {
+          const warLetzterSatz = erledigt + 1 >= gesamt;
           ctx.onRecord(wert, bewertung);
-          if (item.rest && workout.setsDone() < gesamt) {
-            onTimer({ mode: 'countdown', seconds: item.rest, label: 'Pause', isRest: true });
+          if (!item.rest) return;
+
+          if (!warLetzterSatz) {
+            onTimer({ mode: 'countdown', seconds: item.rest, label: ex.name, isRest: true });
+            return;
           }
+
+          // Letzter Satz: In der Pause steht, was als Nächstes kommt —
+          // Zeit genug, um Scheiben umzustecken oder die Weste zu laden.
+          const naechste = workout.current();
+          if (!naechste || naechste.ex === item.ex) return;
+          const nx = getExercise(naechste.ex);
+          if (!nx) return;
+
+          const zeilen = ['Als Nächstes: ' + nx.name, formatPrescription(naechste)];
+          if (naechste.ex.startsWith('sz_') && naechste.load) {
+            zeilen.push('Scheiben: ' + scheibenHinweis(naechste.load, ctx.stangengewicht || 8));
+          }
+          onTimer({ mode: 'countdown', seconds: item.rest, label: zeilen.join('\n'), isRest: true });
         }
       })
     ));
@@ -140,17 +157,34 @@ export function renderRunner(root, ctx) {
   }
 
   // ---- Navigation ----
-  const nav = el('div.btnrow', {},
+  root.appendChild(el('div.btnrow', {},
     erledigt > 0 ? el('button.btn.btn--sm', { type: 'button', text: 'Satz zurück', onclick: ctx.onUndo }) : null,
     workout.state.index > 0 ? el('button.btn.btn--sm', { type: 'button', text: 'Vorige Übung', onclick: ctx.onPrev }) : null,
     !workout.isLastExercise()
       ? el('button.btn.btn--sm', { type: 'button', text: 'Nächste Übung', onclick: ctx.onNext })
-      : el('button.btn.btn--sm', { type: 'button', text: 'Einheit abschließen', onclick: onFinish })
-  );
-  root.appendChild(nav);
+      : null
+  ));
+
+  // Speichern ist IMMER erreichbar, nicht erst auf der letzten Übung.
+  // Wer vorzeitig aufhört, soll trotzdem behalten, was er geschafft hat.
+  const saetze = workout.erfassteSaetze();
+  root.appendChild(el('div.btnrow', {},
+    el('button.btn.btn--primary.btn--wide', {
+      type: 'button',
+      text: saetze
+        ? `Training speichern (${saetze} ${saetze === 1 ? 'Satz' : 'Sätze'})`
+        : 'Training speichern',
+      onclick: onFinish
+    })
+  ));
+
+  root.appendChild(el('p.ex__meta', {
+    text: 'Dein Fortschritt wird nach jedem Satz automatisch gesichert. Speichern schließt die Einheit ab und passt die Vorgaben für das nächste Mal an.',
+    style: 'margin-top:8px'
+  }));
 
   root.appendChild(el('div.btnrow', {},
-    el('button.btn.btn--sm.btn--ghost', { type: 'button', text: 'Training abbrechen', onclick: onAbort })
+    el('button.btn.btn--sm.btn--ghost', { type: 'button', text: 'Training verwerfen', onclick: onAbort })
   ));
 
   if (wakeText) {

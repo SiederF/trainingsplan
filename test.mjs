@@ -534,5 +534,62 @@ ok('Archer steigt innerhalb von Block 2',
 ok('Jede Trainingswoche hat Liegestützarbeit',
    [1,2,3,4,6,7,8,9,11,12,13].every(w => pushVariante(w).length > 0));
 
+
+/* ---------- 20. Zwischenspeicherung der laufenden Einheit ---------- */
+import { createWorkout } from './js/core/workout.js';
+import { loadActive, clearActive, resetAll } from './js/core/storage.js';
+
+section('20. Zwischenspeicherung der laufenden Einheit');
+resetAll();
+
+const testWoche = WEEKS[0];
+const testSession = testWoche.sessions.find(s2 => s2.id === 'pull');
+let wo = createWorkout(testWoche, testSession, { form: 'normal', finger: 'frei' });
+
+ok('Einheit wird sofort gesichert', loadActive() !== null);
+ok('Gesicherter Zustand kennt Woche und Einheit',
+   loadActive().week === 1 && loadActive().sessionId === 'pull');
+
+wo.recordSet(3, 'ok');
+ok('Nach dem ersten Satz ist er gesichert',
+   loadActive().results[0].length === 1, JSON.stringify(loadActive().results[0]));
+
+wo.recordSet(3, 'ok');
+ok('Weitere Sätze werden mitgesichert', loadActive().results[0].length === 2);
+ok('Satzzähler stimmt', wo.erfassteSaetze() === 2, String(wo.erfassteSaetze()));
+ok('Daten vorhanden wird erkannt', wo.hatDaten() === true);
+
+wo.undoSet();
+ok('Zurücknehmen wird gesichert', loadActive().results[0].length === 1);
+
+wo.nextExercise();
+ok('Übungswechsel wird gesichert', loadActive().index === 1);
+
+// Wiederaufnahme aus dem gesicherten Zustand
+const zustand = loadActive();
+const wieder = createWorkout(testWoche, testSession, zustand.readiness, zustand);
+ok('Wiederaufnahme setzt an derselben Übung an', wieder.state.index === 1);
+ok('Wiederaufnahme behält die erfassten Sätze', wieder.erfassteSaetze() === 1);
+ok('Wiederaufnahme behält die Vorgaben',
+   wieder.state.items.length === zustand.items.length);
+
+// Speichern räumt auf
+wieder.recordSet(3, 'ok');
+wieder.finish();
+ok('Nach dem Speichern ist nichts mehr offen', loadActive() === null);
+
+// Verwerfen räumt ebenfalls auf
+const wo2 = createWorkout(testWoche, testSession, { form: 'normal', finger: 'frei' });
+wo2.recordSet(3, 'ok');
+ok('Neue Einheit ist wieder gesichert', loadActive() !== null);
+wo2.verwerfen();
+ok('Verwerfen räumt den Zwischenstand ab', loadActive() === null);
+
+// Eine leere Einheit meldet keine Daten
+const wo3 = createWorkout(testWoche, testSession, { form: 'normal', finger: 'frei' });
+ok('Ohne erfasste Sätze keine Daten', wo3.hatDaten() === false && wo3.erfassteSaetze() === 0);
+clearActive();
+resetAll();
+
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

@@ -70,6 +70,7 @@ export const DEFAULTS = {
     startedAt: null,
     sound: true,
     koerpergewicht: 71,       // kg, Basis für das Kraft-Gewichts-Verhältnis
+    stangengewicht: 8,        // kg Eigengewicht der SZ-Stange
     benachrichtigung: true
   },
   rehab: { aktiv: false, stufe: 1, schmerzfrei: 0, seit: null },

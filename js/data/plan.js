@@ -35,16 +35,16 @@ const B1 = {
   },
   push: {
     1: [reps('dips', 4, 8, 120), reps('archer_pushup', 3, 8, 90, { perSide: true }), reps('sz_press', 3, 12, 75, { load: 20 }),
-        reps('db_fly', 3, 15, 60), reps('band_facepull', 3, 15, 45), reps('band_er', 3, 15, 45, { perSide: true }),
+        reps('db_fly', 3, 13, 60, { load: 8 }), reps('band_facepull', 3, 15, 45), reps('band_er', 3, 15, 45, { perSide: true }),
         reps('scap_pullup', 3, 10, 45), reps('sz_reverse_curl', 2, 15, 45, { load: 12.5 })],
     2: [reps('dips', 4, 10, 120), reps('archer_pushup', 3, 9, 90, { perSide: true }), reps('sz_press', 3, 12, 75, { load: 20 }),
-        reps('db_fly', 3, 15, 60), reps('band_facepull', 3, 15, 45), reps('band_er', 3, 15, 45, { perSide: true }),
+        reps('db_fly', 3, 13, 60, { load: 8 }), reps('band_facepull', 3, 15, 45), reps('band_er', 3, 15, 45, { perSide: true }),
         reps('scap_pullup', 3, 10, 45), reps('sz_reverse_curl', 2, 15, 45, { load: 12.5 })],
     3: [reps('dips_weighted', 4, 8, 150, { load: 5 }), reps('archer_pushup', 3, 10, 90, { perSide: true }),
-        reps('sz_press', 3, 12, 75, { load: 20 }), reps('db_fly', 3, 15, 60), reps('band_facepull', 3, 18, 45),
+        reps('sz_press', 3, 12, 75, { load: 20 }), reps('db_fly', 3, 13, 60, { load: 8 }), reps('band_facepull', 3, 18, 45),
         reps('band_er', 3, 15, 45, { perSide: true }), reps('scap_pullup', 3, 12, 45), reps('sz_reverse_curl', 3, 15, 45, { load: 12.5 })],
     4: [reps('dips', 3, 8, 120), reps('archer_pushup', 2, 8, 90, { perSide: true }), reps('sz_press', 2, 12, 75, { load: 20 }),
-        reps('db_fly', 2, 15, 60), reps('band_facepull', 2, 15, 45), reps('band_er', 3, 15, 45, { perSide: true }),
+        reps('db_fly', 2, 13, 60, { load: 8 }), reps('band_facepull', 2, 15, 45), reps('band_er', 3, 15, 45, { perSide: true }),
         reps('scap_pullup', 3, 10, 45)]
   },
   board: {
@@ -79,16 +79,16 @@ const B2 = {
   },
   push: {
     6: [reps('dips_weighted', 4, 6, 150, { load: 7.5 }), reps('archer_pushup', 3, 10, 90, { perSide: true }),
-        reps('sz_press', 4, 10, 90, { load: 22.5 }), reps('db_fly', 3, 15, 60), reps('band_facepull', 3, 18, 45),
+        reps('sz_press', 4, 10, 90, { load: 22.5 }), reps('db_fly', 3, 13, 60, { load: 8 }), reps('band_facepull', 3, 18, 45),
         reps('band_er', 3, 15, 45, { perSide: true }), reps('scap_pullup', 3, 12, 45), reps('sz_reverse_curl', 3, 15, 45, { load: 15 })],
     7: [reps('dips_weighted', 4, 6, 150, { load: 10 }), reps('archer_pushup', 3, 10, 90, { perSide: true }),
-        reps('sz_press', 4, 10, 90, { load: 25 }), reps('db_fly', 3, 15, 60), reps('band_facepull', 3, 18, 45),
+        reps('sz_press', 4, 10, 90, { load: 25 }), reps('db_fly', 3, 13, 60, { load: 8 }), reps('band_facepull', 3, 18, 45),
         reps('band_er', 3, 15, 45, { perSide: true }), reps('scap_pullup', 3, 12, 45), reps('sz_reverse_curl', 3, 15, 45, { load: 15 })],
     8: [reps('dips_weighted', 4, 5, 150, { load: 12.5 }), reps('archer_pushup', 3, 12, 90, { perSide: true }),
-        reps('sz_press', 4, 10, 90, { load: 27.5 }), reps('db_fly', 3, 15, 60), reps('band_facepull', 3, 20, 45),
+        reps('sz_press', 4, 10, 90, { load: 27.5 }), reps('db_fly', 3, 13, 60, { load: 8 }), reps('band_facepull', 3, 20, 45),
         reps('band_er', 3, 15, 45, { perSide: true }), reps('scap_pullup', 3, 12, 45), reps('sz_reverse_curl', 3, 15, 45, { load: 17.5 })],
     9: [reps('dips_weighted', 4, 5, 150, { load: 12.5 }), reps('archer_pushup', 3, 12, 90, { perSide: true }),
-        reps('sz_press', 4, 10, 90, { load: 30 }), reps('db_fly', 3, 15, 60), reps('band_facepull', 3, 20, 45),
+        reps('sz_press', 4, 10, 90, { load: 30 }), reps('db_fly', 3, 13, 60, { load: 8 }), reps('band_facepull', 3, 20, 45),
         reps('band_er', 3, 15, 45, { perSide: true }), reps('scap_pullup', 3, 12, 45), reps('sz_reverse_curl', 3, 15, 45, { load: 17.5 })]
   },
   board: {
@@ -190,7 +190,7 @@ export function buildWeek(w) {
     sessions.push(
       S('push', 'strength', 'Push-Hypertrophie', '38 min', [
         reps('dips_weighted', n, 9, 120, { load: 5 }), reps('sz_press', n, 11, 90, { load: 22.5 }),
-        reps('archer_pushup', 3, 11, 75, { perSide: true }), reps('db_fly', 3, 17, 60),
+        reps('archer_pushup', 3, 11, 75, { perSide: true }), reps('db_fly', 3, 13, 60, { load: 8 }),
         reps('sz_skull', 3, 12, 60, { load: 15 }), reps('band_facepull', 3, 20, 45)
       ], { warmup: ['w_dyn'],
         note: 'Hypertrophie statt Maximalkraft: leichtere Last, mehr Wiederholungen, jeder Satz bis ein bis zwei Wiederholungen vor dem Versagen. Konzentrisch bewusst explosiv hochdrücken, exzentrisch langsam ablassen — die Bewegungsabsicht erhält die Schnellkraft, ohne dass eine Übung dazukommt.' }),
@@ -227,7 +227,7 @@ export function buildWeek(w) {
       S('pull', 'strength', 'Kraft leicht — Pull', '25 min', leicht, {
         warmup: ['w_dyn'], note: 'Volumen halbieren, Intensität halten.' }),
       S('push', 'strength', 'Kraft leicht — Push und Arme', '20 min', [
-        reps('dips', 2, 8, 90), reps('sz_press', 2, 12, 75, { load: 20 }), reps('db_fly', 2, 15, 60),
+        reps('dips', 2, 8, 90), reps('sz_press', 2, 12, 75, { load: 20 }), reps('db_fly', 2, 13, 60, { load: 8 }),
         reps('sz_curl', 2, 12, 60, { load: 17.5 }), reps('band_facepull', 2, 15, 45), reps('band_er', 3, 15, 45, { perSide: true })
       ], { warmup: ['w_dyn'], note: 'Auch im Deload bleibt der Oberkörper dran, nur mit halbem Volumen.' }),
       S('test', 'test', 'Testtag', '40 min', TESTS, {

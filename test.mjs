@@ -447,5 +447,60 @@ ok('Keine Übung doppelt in einer Einheit', doppeltSz.length === 0, doppeltSz.jo
   ok('Jede Woche deckt ' + g + ' weiterhin ab', gedeckt);
 });
 
+
+/* ---------- 18. Scheibensatz und Belegung ---------- */
+import { VORRAT, SCHEIBEN_GESAMT, erreichbar, belegung, hinweis } from './js/core/plates.js';
+
+section('18. Scheibensatz und Belegung');
+ok('Vorrat ergibt 42 kg', SCHEIBEN_GESAMT === 42, String(SCHEIBEN_GESAMT));
+ok('Alle Scheibenzahlen sind gerade, also paarweise beladbar',
+   VORRAT.every(p2 => p2.anzahl % 2 === 0));
+
+const stufen = erreichbar(8);
+ok('Kleinste Stufe über der Stange ist 1 kg', stufen[1] - stufen[0] === 1, String(stufen[1] - stufen[0]));
+ok('Maximal rund 50 kg erreichbar', Math.max(...stufen) === 50, String(Math.max(...stufen)));
+
+const b30 = belegung(30, 8);
+ok('30 kg exakt treffbar', b30.abweichung === 0 && b30.erreicht === 30, JSON.stringify(b30));
+ok('30 kg braucht 2×5 und 2×0,5 je Seite', b30.text === '2×5 + 2×0,5 je Seite', b30.text);
+ok('Belegung verbraucht nie mehr als vorhanden',
+   [15, 20, 25, 30, 40, 50].every(z => belegung(z, 8).verbraucht <= SCHEIBEN_GESAMT));
+ok('Zu leichte Ziele unter Stangengewicht geben nichts zurück', belegung(5, 8) === null);
+ok('Nicht treffbare Last wird nach unten gerundet, nie nach oben',
+   [11.3, 17.7, 23.1, 44.9].every(z => belegung(z, 8).abweichung <= 0));
+ok('Hinweistext nennt die Abweichung',
+   (hinweis(23.1, 8) || '').includes('statt'), hinweis(23.1, 8));
+
+// Andere Stangengewichte verschieben die Stufen mit
+ok('Leichtere Stange verschiebt die Stufen', erreichbar(7)[0] === 7);
+ok('Schwerere Stange ebenso', Math.max(...erreichbar(10)) === 52);
+
+// Jede Langhantel-Vorgabe im Plan muss ladbar sein
+const nichtLadbar = [];
+WEEKS.forEach(w => w.sessions.forEach(s2 => s2.items.forEach(i => {
+  if (!i.ex.startsWith('sz_') || !i.load) return;
+  const bel = belegung(i.load, 8);
+  if (!bel || bel.abweichung !== 0) nichtLadbar.push(`W${w.n} ${i.ex} ${i.load}`);
+})));
+ok('Jede Langhantel-Vorgabe ist exakt ladbar', nichtLadbar.length === 0, nichtLadbar.join(', '));
+
+// Schrittweiten passen zur Muskelgröße
+ok('Kleine Muskelgruppen steigern in 1-kg-Schritten',
+   ['sz_curl', 'sz_skull', 'sz_reverse_curl'].every(id => EXERCISES[id].progress.step === 1));
+ok('Große Muskelgruppen in 2,5-kg-Schritten',
+   ['sz_press', 'sz_row'].every(id => EXERCISES[id].progress.step === 2.5));
+ok('Keine Obergrenze über dem Machbaren',
+   ['sz_curl', 'sz_skull', 'sz_press', 'sz_row', 'sz_reverse_curl']
+     .every(id => EXERCISES[id].progress.max <= 50));
+
+// Ein Schritt muss im ACSM-Korridor von 2 bis 10 Prozent liegen
+const korridor = [];
+[['sz_curl', 20], ['sz_skull', 15], ['sz_reverse_curl', 12.5], ['sz_press', 25], ['sz_row', 27.5]]
+  .forEach(([id, start]) => {
+    const pct = EXERCISES[id].progress.step / start * 100;
+    if (pct < 2 || pct > 10) korridor.push(`${id}: ${pct.toFixed(1)} %`);
+  });
+ok('Jeder Steigerungsschritt liegt zwischen 2 und 10 Prozent', korridor.length === 0, korridor.join(', '));
+
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

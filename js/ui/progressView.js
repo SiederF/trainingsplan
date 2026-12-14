@@ -199,6 +199,21 @@ export function renderSettings(root, ctx) {
     })
   ));
 
+  // ---- Stangengewicht ----
+  root.appendChild(el('p.sectiontitle', { text: 'SZ-Stange' }));
+  root.appendChild(el('div.note', { text: 'Eigengewicht deiner Stange. Alle Lastangaben verstehen sich inklusive Stange, und daraus rechnet die App die Scheiben pro Seite aus. Üblich sind 7 bis 10 kg — einmal nachwiegen lohnt sich.' }));
+  const stangeFeld = el('input', {
+    type: 'number', step: '0.5', min: '2', max: '20', value: String(settings.stangengewicht ?? 8),
+    style: 'min-height:44px;padding:0 12px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);color:var(--c-text);width:100%;margin-top:12px'
+  });
+  root.appendChild(stangeFeld);
+  root.appendChild(el('div.btnrow', {},
+    el('button.btn', {
+      type: 'button', text: 'Stangengewicht speichern',
+      onclick: () => onChange({ ...settings, stangengewicht: Number(stangeFeld.value) || 8 })
+    })
+  ));
+
   // ---- Wiedereinstieg ----
   root.appendChild(el('p.sectiontitle', { text: 'Wiedereinstieg nach Fingerverletzung' }));
   if (ctx.rehab?.aktiv) {

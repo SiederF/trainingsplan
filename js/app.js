@@ -27,7 +27,7 @@ import { aktuelleLast } from './core/metrics.js';
 import * as rehab from './core/rehab.js';
 
 /** Wird bei jeder Veröffentlichung hochgezählt, zusammen mit CACHE in sw.js. */
-export const APP_VERSION = '1.6.0';
+export const APP_VERSION = '1.7.0';
 
 /* Icons als SVG statt als Schriftzeichen: Zeichen wie ▤ oder ⚙ werden je
    nach Gerät unterschiedlich oder gar nicht dargestellt. */
@@ -206,6 +206,7 @@ function render() {
 
     renderRunner(root, {
       workout: app.workout,
+      stangengewicht: app.settings.stangengewicht,
       wakeText: app.wakeText,
       onTimer: cfg => overlay.open(cfg),
       onRecord: (wert, bewertung) => {

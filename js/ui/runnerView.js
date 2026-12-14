@@ -9,6 +9,7 @@ import { el, clear, formatPrescription, num } from './dom.js';
 import { getExercise } from '../data/exercises.js';
 import { RATINGS } from '../core/progression.js';
 import { zielwert } from '../core/workout.js';
+import { hinweis as scheibenHinweis } from '../core/plates.js';
 
 export function renderRunner(root, ctx) {
   const { workout, onTimer, onFinish, onAbort, wakeText } = ctx;
@@ -27,7 +28,10 @@ export function renderRunner(root, ctx) {
   root.appendChild(el('div.runner', {},
     el('p.runner__step', { text: `Übung ${workout.state.index + 1} von ${workout.state.items.length}` }),
     el('h2.runner__name', { text: ex.name }),
-    el('p.runner__target', { text: formatPrescription(item) })
+    el('p.runner__target', { text: formatPrescription(item) }),
+    item.ex.startsWith('sz_') && item.load
+      ? el('p.ex__meta', { text: 'Scheiben: ' + scheibenHinweis(item.load, ctx.stangengewicht || 8) })
+      : null
   ));
 
   // ---- Satzpunkte ----

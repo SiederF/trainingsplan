@@ -116,8 +116,8 @@ export const EXERCISES = {
   },
   db_fly: {
     name: 'Kurzhantel-Fliegende am Boden', group: 'push',
-    progress: { mode: 'reps', step: 2, min: 10, max: 25 },
-    desc: 'Rückenlage, Arme leicht gebeugt weit öffnen bis die Oberarme den Boden berühren, dann zusammenführen. Der Boden begrenzt die Dehnung und schützt die Schulter.',
+    progress: { mode: 'load', step: 1, min: 6, max: 20 },
+    desc: 'Rückenlage, Arme leicht gebeugt weit öffnen bis die Oberarme den Boden berühren, dann zusammenführen. Der Boden begrenzt die Dehnung und schützt die Schulter. Lastangabe pro Hand, inklusive Kurzhantelstange — da die Scheiben auch hier passen, steigert diese Übung jetzt über Gewicht statt über Wiederholungen.',
     link: yt('floor dumbbell fly')
   },
   tri_ext: {
@@ -304,18 +304,31 @@ export const EXERCISES = {
   /* ---------------- SZ-Langhantel ----------------
      Alle Lastangaben verstehen sich INKLUSIVE Stangengewicht. Eine
      SZ-Stange wiegt selbst 7 bis 10 kg — wer das nicht mitzählt, trainiert
-     mit anderen Zahlen, als in der App stehen. Entscheidend ist die
-     Progression über Last statt über Wiederholungen: Das war mit
-     10-kg-Kurzhanteln nicht möglich und ist der eigentliche Gewinn. */
+     mit anderen Zahlen, als in der App stehen.
+
+     Scheibensatz: 4x5, 6x2,5, 4x1,25 und 4x0,5 kg, also 42 kg. Paarweise
+     beladen ergibt das eine kleinste Stufe von 1 kg und eine Obergrenze
+     von rund 50 kg inklusive Stange.
+
+     Deshalb steigern kleine Muskelgruppen (Bizeps, Trizeps, Unterarm) in
+     1-kg-Schritten statt in 2,5: Auf 20 kg Curls wären 2,5 kg ein Sprung
+     von 12,5 Prozent und damit über dem ACSM-Korridor von 2 bis 10, der
+     fuer kleine Muskelgruppen ohnehin den unteren Wert nennt. 1 kg sind
+     5 Prozent. Schulterdrücken und Rudern vertragen die groesseren
+     2,5-kg-Schritte.
+
+     Der Scheibensatz ist ein gemeinsamer Vorrat: Was auf der Stange
+     steckt, fehlt auf den Kurzhanteln. In Einheiten mit beidem wird in
+     der Satzpause umgebaut. */
   sz_curl: {
     name: 'SZ-Curls', group: 'pull',
-    progress: { mode: 'load', step: 2.5, min: 10, max: 50 },
+    progress: { mode: 'load', step: 1, min: 10, max: 40 },
     desc: 'Gekröpfte Griffposition, Ellbogen am Körper fixiert, kein Schwung aus der Hüfte, drei Sekunden ablassen. Die Kröpfung entlastet das Handgelenk gegenüber einer geraden Stange — bei deinem Volumen an Zugarbeit kein Nebenaspekt. Last inklusive Stange.',
     link: yt('ez bar curl form technique')
   },
   sz_skull: {
     name: 'SZ-Stirndrücken', group: 'push',
-    progress: { mode: 'load', step: 2.5, min: 10, max: 45 },
+    progress: { mode: 'load', step: 1, min: 10, max: 38 },
     desc: 'Rückenlage, Oberarme senkrecht und fixiert, Stange zur Stirn absenken. Trifft den langen Trizepskopf in gedehnter Position. Ellbogen eng halten; wandern sie nach außen, übernimmt die Schulter die Arbeit.',
     link: yt('ez bar skullcrusher form')
   },
@@ -327,13 +340,13 @@ export const EXERCISES = {
   },
   sz_row: {
     name: 'SZ-Rudern vorgebeugt', group: 'pull',
-    progress: { mode: 'load', step: 2.5, min: 20, max: 60 },
+    progress: { mode: 'load', step: 2.5, min: 20, max: 50 },
     desc: 'Oberkörper etwa 45 Grad vorgebeugt, Rücken flach, Stange zum Bauchnabel, Schulterblätter zusammen. Beidhändig mit echter Last statt einarmig mit 10 kg — das wertet die horizontale Zugebene auf, die beim Klettern sonst zu kurz kommt.',
     link: yt('bent over row ez bar form')
   },
   sz_reverse_curl: {
     name: 'SZ-Reverse Curls', group: 'prehab',
-    progress: { mode: 'load', step: 2.5, min: 10, max: 35 },
+    progress: { mode: 'load', step: 1, min: 10, max: 30 },
     desc: 'Obergriff, Handrücken nach oben. Trainiert die Streckerseite des Unterarms — die wirksamste Vorbeugung gegen Tennisellbogen, bei Kletterern die zweithäufigste Überlastungsbaustelle nach den Ringbändern. Mit 10-kg-Hanteln kaum ein Reiz, mit der Stange echtes Training.',
     link: yt('reverse curl ez bar forearm')
   },

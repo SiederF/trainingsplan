@@ -18,17 +18,62 @@ const isClimb  = s => s && s.kind === 'climb';
 const isHard   = s => s && (s.kind === 'strength' || s.kind === 'finger' || s.kind === 'climb' || s.kind === 'test');
 const isFinger = s => s && FINGER.has(s.kind);
 const isPull   = s => s && s.kind === 'strength' && PULL_HEAVY.has(s.id);
+const isPush   = s => s && s.kind === 'strength' && s.id === 'push';
 
+/**
+ * Bewertet eine Wochenanordnung. Höher ist besser.
+ *
+ * Wichtig zur Einordnung: Bei einem Felstag hat die Woche vier harte
+ * Tage (Pull, Push, Board, Fels) und nur drei leichte. In einem Zyklus
+ * von sieben Tagen — Sonntag grenzt wieder an Montag — lassen sich vier
+ * harte Tage nicht alle trennen. Mindestens ein benachbartes Paar ist
+ * unvermeidbar. Die Gewichte entscheiden deshalb, WELCHES Paar es wird:
+ * zwei Fingertage hintereinander sind das Schlimmste, Pull und Push das
+ * Harmloseste, weil es Gegenspieler sind.
+ */
 function score(slots) {
   let sc = 0;
   for (let i = 0; i < 7; i++) {
     const a = slots[i], b = slots[(i + 1) % 7], c = slots[(i + 2) % 7];
-    if (isFinger(a) && isFinger(b)) sc -= 4;
-    if (isPull(a) && isClimb(b)) sc -= 2;
-    if (isHard(a) && isHard(b) && isHard(c)) sc -= 2;
+
+    // Finger brauchen 48 Stunden — das wiegt am schwersten.
+    if (isFinger(a) && isFinger(b)) sc -= 8;
+
+    // Vor dem Fels gehört ein leichter Tag: müde Arme kosten Grade.
+    if (isHard(a) && isClimb(b)) sc -= 4;
+    if (isPull(a) && isClimb(b)) sc -= 2;   // Zugtraining besonders
+
+    // Zugtraining belastet Finger und Unterarme mit. Neben einem
+    // Board- oder Fels-Tag ist es deshalb die schlechtere Nachbarschaft.
+    if (isPull(a) && isFinger(b)) sc -= 3;
+    if (isFinger(a) && isPull(b)) sc -= 3;
+
+    // Zwei harte Tage nebeneinander: unvermeidbar, aber zu minimieren.
+    if (isHard(a) && isHard(b)) sc -= 1;
+    // Pull und Push sind Gegenspieler — das Paar stört am wenigsten.
+    if (isPull(a) && isPush(b)) sc += 1;
+    if (isPush(a) && isPull(b)) sc += 1;
+
+    // Drei harte Tage am Stück sind deutlich schlechter als zwei.
+    if (isHard(a) && isHard(b) && isHard(c)) sc -= 4;
+
+    // Nach dem Fels ein ruhiger Tag.
     if (isClimb(a) && !isHard(b)) sc += 1;
   }
   return sc;
+}
+
+/**
+ * Welche zwei harten Tage liegen nebeneinander? Für den Hinweis in der
+ * Oberfläche, damit die Anordnung nachvollziehbar ist statt willkürlich.
+ */
+export function hartePaare(layout) {
+  const paare = [];
+  for (let i = 0; i < 7; i++) {
+    const a = layout[i], b = layout[(i + 1) % 7];
+    if (isHard(a) && isHard(b)) paare.push({ tag: i, a: a.id, b: b.id });
+  }
+  return paare;
 }
 
 const cache = new Map();
@@ -70,6 +115,27 @@ export function scheduleWeek(week, boulderDays) {
   const result = best || slots;
   cache.set(key, result);
   return result;
+}
+
+/**
+ * Erklärt, warum zwei harte Tage nebeneinander liegen. Gibt null zurück,
+ * wenn die Woche ohne solches Paar auskommt.
+ */
+export function anordnungsHinweis(layout, boulderDays) {
+  const paare = hartePaare(layout);
+  if (!paare.length) return null;
+
+  const harte = layout.filter(isHard).length;
+  const p = paare[0];
+  const istPullPush = (p.a === 'pull' && p.b === 'push') || (p.a === 'push' && p.b === 'pull');
+
+  if (paare.length === 1 && istPullPush && harte >= 4) {
+    return 'Pull und Push liegen hintereinander. Bei ' + harte + ' harten Tagen in sieben lässt sich ein solches Paar nicht vermeiden — und diese beiden stören sich am wenigsten, weil sie Gegenspieler sind. Wenn du einen zweiten Fels-Tag einträgst, verteilt sich die Woche anders.';
+  }
+  if (paare.length === 1) {
+    return 'Zwei Trainingstage liegen hintereinander. Bei ' + harte + ' harten Tagen in einer Woche ist das rechnerisch nicht vermeidbar.';
+  }
+  return paare.length + ' Trainingstage liegen jeweils hintereinander. Das ist viel — überleg, ob eine Einheit in dieser Woche entfallen kann.';
 }
 
 /** Warnt, wenn die gewählten Felstage direkt aufeinanderfolgen. */

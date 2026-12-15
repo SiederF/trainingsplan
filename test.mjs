@@ -591,5 +591,68 @@ ok('Ohne erfasste Sätze keine Daten', wo3.hatDaten() === false && wo3.erfassteS
 clearActive();
 resetAll();
 
+
+/* ---------- 21. Wochenaufteilung bei wenigen Fels-Tagen ---------- */
+import { hartePaare, anordnungsHinweis } from './js/core/schedule.js';
+
+section('21. Wochenaufteilung');
+
+const hartTage = lay => lay.filter(s2 => s2 && ['strength', 'finger', 'climb', 'test'].includes(s2.kind)).length;
+
+// Ein Fels-Tag: vier harte Tage in sieben. Mindestens ein Paar ist
+// rechnerisch unvermeidbar, aber genau eines muss reichen.
+[0, 1, 2, 3, 4, 5, 6].forEach(tag => {
+  const lay = scheduleWeek(WEEKS[0], [tag]);
+  const paare = hartePaare(lay);
+  ok('Ein Fels-Tag (' + DAYS[tag] + '): genau ein hartes Paar',
+     paare.length === 1, JSON.stringify(paare.map(p => p.a + '+' + p.b)));
+  const istPullPush = paare.every(p =>
+    (p.a === 'pull' && p.b === 'push') || (p.a === 'push' && p.b === 'pull'));
+  ok('Ein Fels-Tag (' + DAYS[tag] + '): das Paar ist Pull und Push', istPullPush,
+     JSON.stringify(paare.map(p => p.a + '+' + p.b)));
+});
+
+// Nie zwei Fingertage hintereinander, egal wie die Fels-Tage liegen
+const fingerDoppel = [];
+[[0], [1], [2], [3], [4], [5], [6], [1, 5], [3, 6], [0, 4], [2, 6], [1, 4]].forEach(bd => {
+  WEEKS.forEach(w => {
+    const lay = scheduleWeek(w, bd);
+    for (let i = 0; i < 7; i++) {
+      const a = lay[i], b = lay[(i + 1) % 7];
+      const fin = x => x && ['finger', 'climb', 'test'].includes(x.kind);
+      if (fin(a) && fin(b)) fingerDoppel.push(`W${w.n} ${bd} ${DAYS[i]}`);
+    }
+  });
+});
+ok('Nie zwei Fingertage hintereinander', fingerDoppel.length === 0, fingerDoppel.slice(0, 3).join(', '));
+
+// Zugtraining nicht direkt neben Board- oder Fels-Tagen
+const zugNebenFinger = [];
+[[0], [2], [5], [1, 5]].forEach(bd => {
+  WEEKS.filter(w => !w.deload).forEach(w => {
+    const lay = scheduleWeek(w, bd);
+    for (let i = 0; i < 7; i++) {
+      const a = lay[i], b = lay[(i + 1) % 7];
+      const pull = x => x && x.kind === 'strength' && x.id === 'pull';
+      const fing = x => x && x.kind === 'finger';
+      if ((pull(a) && fing(b)) || (fing(a) && pull(b))) zugNebenFinger.push(`W${w.n} ${bd} ${DAYS[i]}`);
+    }
+  });
+});
+ok('Zugtraining liegt nie direkt neben dem Hangboard', zugNebenFinger.length === 0,
+   zugNebenFinger.slice(0, 3).join(', '));
+
+// Der Hinweis erklärt die Lage, statt sie nur zu behaupten
+const laySa = scheduleWeek(WEEKS[0], [5]);
+const hinw = anordnungsHinweis(laySa, [5]);
+ok('Hinweis erscheint bei einem Fels-Tag', !!hinw);
+ok('Hinweis nennt Pull und Push', (hinw || '').includes('Pull und Push'));
+ok('Hinweis erklärt die Unvermeidbarkeit', (hinw || '').includes('nicht vermeiden'));
+ok('Hinweis nennt die Zahl der harten Tage',
+   (hinw || '').includes(String(hartTage(laySa))), hinw);
+
+ok('Ohne hartes Paar kein Hinweis',
+   anordnungsHinweis([null, null, null, null, null, null, null], [5]) === null);
+
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

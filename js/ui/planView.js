@@ -6,7 +6,7 @@
 import { el, clear, formatPrescription, formatRest, DAY_LABEL } from './dom.js';
 import { getExercise } from '../data/exercises.js';
 import { applyLevel, effectiveLevel, describeLevel } from '../core/progression.js';
-import { boulderDaysWarning } from '../core/schedule.js';
+import { boulderDaysWarning, anordnungsHinweis } from '../core/schedule.js';
 import { hinweis as scheibenHinweis } from '../core/plates.js';
 
 function exerciseRow(item, i, levels, stange = 8) {
@@ -64,6 +64,19 @@ export function renderPlan(root, ctx) {
 
   const warn = boulderDaysWarning(settings.boulderDays);
   if (warn) root.appendChild(el('div.note.note--warn', {}, el('strong', { text: 'Hinweis. ' }), warn));
+
+  // Warum die Woche so liegt, wie sie liegt — sichtbar nur auf dem
+  // ersten Tag eines benachbarten Paares, sonst wiederholt es sich.
+  const ordnung = anordnungsHinweis(layout, settings.boulderDays);
+  const ruhetage = layout.filter(x => !x).length;
+  if (ordnung && dayIndex === 0) {
+    root.appendChild(el('div.note', {}, el('strong', { text: 'Zur Wochenaufteilung. ' }), ordnung));
+  }
+  if (ruhetage === 0 && dayIndex === 0) {
+    root.appendChild(el('div.note.note--warn', {},
+      el('strong', { text: 'Kein Ruhetag. ' }),
+      'Mit zwei Fels-Tagen füllen die sieben Einheiten die ganze Woche. Das geht ein paar Wochen gut, aber nicht dauerhaft — streich bei Müdigkeit eine Mobility- oder Krafteinheit, bevor die Finger es für dich entscheiden.'));
+  }
 
   if (!session) {
     root.appendChild(el('div.note', {},

@@ -654,5 +654,40 @@ ok('Hinweis nennt die Zahl der harten Tage',
 ok('Ohne hartes Paar kein Hinweis',
    anordnungsHinweis([null, null, null, null, null, null, null], [5]) === null);
 
+
+/* ---------- 22. Woche ohne Fels-Tag (Winter) ---------- */
+section('22. Woche ohne Fels-Tag');
+
+WEEKS.forEach(w => {
+  const lay = scheduleWeek(w, []);
+  const paare = hartePaare(lay);
+  const belegt = lay.filter(Boolean).length;
+  const klettern = lay.filter(s2 => s2 && s2.kind === 'climb').length;
+
+  ok('W' + w.n + ': keine Kletter-Einheit eingeplant', klettern === 0);
+  ok('W' + w.n + ': fünf Einheiten, zwei Ruhetage', belegt === 5, String(belegt));
+  ok('W' + w.n + ': keine zwei harten Tage hintereinander',
+     paare.length === 0, JSON.stringify(paare.map(p => p.a + '+' + p.b)));
+});
+
+// Keine Einheit darf dabei verloren gehen ausser den Kletter-Tagen
+const ohneFels = scheduleWeek(WEEKS[0], []);
+const ids = ohneFels.filter(Boolean).map(s2 => s2.id).sort();
+ok('Pull, Push, Board und beide Mobility sind enthalten',
+   JSON.stringify(ids) === JSON.stringify(['board', 'mob1', 'mob2', 'pull', 'push']),
+   JSON.stringify(ids));
+
+// Das Gegenstueck: mit Fels-Tag bleibt genau ein Paar, und zwar Pull+Push
+const mitFels = scheduleWeek(WEEKS[0], [5]);
+ok('Mit einem Fels-Tag genau ein Paar', hartePaare(mitFels).length === 1);
+
+// Die Gewichtung muss Trennen ueber Zusammenlegen stellen
+ok('Ohne Fels wird getrennt, obwohl Pull+Push der beste Nachbar waere',
+   hartePaare(scheduleWeek(WEEKS[0], [])).length === 0);
+
+// Auch in Deload-Wochen
+ok('Deload-Woche ohne Fels bleibt getrennt',
+   hartePaare(scheduleWeek(WEEKS[4], [])).length === 0);
+
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

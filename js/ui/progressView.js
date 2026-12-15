@@ -168,15 +168,16 @@ export function renderSettings(root, ctx) {
 
   // ---- Fels-Tage ----
   root.appendChild(el('p.sectiontitle', { text: 'Fels-Tage' }));
-  root.appendChild(el('div.note', { text: 'Wähle einen oder zwei Tage. Die übrigen Einheiten ordnen sich automatisch so an, dass zwischen Finger-Belastungen ein Tag Abstand bleibt.' }));
+  root.appendChild(el('div.note', { text: 'Wähle null, einen oder zwei Tage. Die übrigen Einheiten ordnen sich automatisch so an, dass zwischen Finger-Belastungen ein Tag Abstand bleibt. Ohne Fels-Tag — etwa im Winter — fallen die Kletter-Einheiten weg und die Woche wird deutlich ruhiger.' }));
 
   const row = el('div.chiprow', { style: 'padding-inline:0;margin-top:12px' });
   DAY_LABEL.forEach((d, i) => {
     row.appendChild(el('button.chip.chip--sm.chip--cool', {
       type: 'button', 'aria-pressed': String(settings.boulderDays.includes(i)), text: d,
       onclick: () => {
+        // Auch null Tage sind erlaubt: im Winter trainiert er nur zu Hause.
         let days = [...settings.boulderDays];
-        if (days.includes(i)) { if (days.length > 1) days = days.filter(x => x !== i); }
+        if (days.includes(i)) days = days.filter(x => x !== i);
         else days = days.length >= 2 ? [days[1], i] : days.concat(i);
         onChange({ ...settings, boulderDays: days.sort((a, b) => a - b) });
       }

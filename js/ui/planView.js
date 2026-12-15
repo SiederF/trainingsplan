@@ -72,6 +72,12 @@ export function renderPlan(root, ctx) {
   if (ordnung && dayIndex === 0) {
     root.appendChild(el('div.note', {}, el('strong', { text: 'Zur Wochenaufteilung. ' }), ordnung));
   }
+  if (!settings.boulderDays.length && dayIndex === 0) {
+    root.appendChild(el('div.note', {},
+      el('strong', { text: 'Keine Fels-Tage eingetragen. ' }),
+      'Die Kletter-Einheiten fallen weg, die Woche hat zwei Ruhetage und keine zwei harten Tage hintereinander. Als Kraftblock über den Winter ist das stimmig — aber Bewegungslernen am Fels lässt sich dadurch nicht ersetzen, und genau das ist auf dem Weg zum Grad der größte Faktor. Die täglichen No-Hangs sind in dieser Zeit wichtiger, weil die Finger sonst kaum Reiz bekommen.'));
+  }
+
   if (ruhetage === 0 && dayIndex === 0) {
     root.appendChild(el('div.note.note--warn', {},
       el('strong', { text: 'Kein Ruhetag. ' }),

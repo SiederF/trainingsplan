@@ -48,11 +48,15 @@ function score(slots) {
     if (isPull(a) && isFinger(b)) sc -= 3;
     if (isFinger(a) && isPull(b)) sc -= 3;
 
-    // Zwei harte Tage nebeneinander: unvermeidbar, aber zu minimieren.
-    if (isHard(a) && isHard(b)) sc -= 1;
-    // Pull und Push sind Gegenspieler — das Paar stört am wenigsten.
-    if (isPull(a) && isPush(b)) sc += 1;
-    if (isPush(a) && isPull(b)) sc += 1;
+    // Zwei harte Tage nebeneinander. Der Abzug muss größer bleiben als
+    // der Bonus unten, sonst heben sie sich auf und der Planer legt Tage
+    // zusammen, obwohl Platz zum Trennen wäre — genau das passierte in
+    // einer Woche ohne Fels-Tag.
+    if (isHard(a) && isHard(b)) sc -= 2;
+    // Pull und Push sind Gegenspieler. Wenn ein Paar unvermeidbar ist,
+    // soll es dieses werden — aber Trennen bleibt besser als Zusammenlegen.
+    if (isPull(a) && isPush(b)) sc += 1.5;
+    if (isPush(a) && isPull(b)) sc += 1.5;
 
     // Drei harte Tage am Stück sind deutlich schlechter als zwei.
     if (isHard(a) && isHard(b) && isHard(c)) sc -= 4;

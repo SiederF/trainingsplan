@@ -74,7 +74,14 @@ export function createTimerOverlay({ onOpen, onClose }) {
   function open(config) {
     sound.unlock();
     erlaubnisAnfragen();
-    label.textContent = config.label || '';
+    // Mehrzeilige Angaben abgestuft setzen: Der Übungsname ist die
+    // Überschrift, Gerät und Last stehen ruhiger darunter. Als ein
+    // Textblock hatten alle Zeilen dasselbe Gewicht und man musste
+    // lesen statt zu erfassen.
+    const zeilen = String(config.label || '').split('\n').filter(Boolean);
+    label.textContent = '';
+    zeilen.forEach((z, i) => label.appendChild(
+      el(i === 0 ? 'strong.overlay__zeile1' : 'span.overlay__zeile', { text: z })));
     root.hidden = false;
     pauseBtn.textContent = 'Pause';
     onOpen?.();

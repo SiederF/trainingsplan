@@ -888,5 +888,41 @@ musikWeg();
 ok('Entfernen wirkt', gespeichert() === null);
 resetAll();
 
+
+/* ---------- 26. Geräteangaben ---------- */
+section('26. Geräteangaben');
+
+{
+  const alle = Object.entries(EXERCISES).filter(([, e]) => e && e.name);
+  const ohne = alle.filter(([, e]) => !e.geraet).map(([id]) => id);
+  ok('Jede Übung nennt ihr Gerät', ohne.length === 0, ohne.join(', '));
+
+  const leer = alle.filter(([, e]) => !String(e.geraet || '').trim()).map(([id]) => id);
+  ok('Keine leere Geräteangabe', leer.length === 0, leer.join(', '));
+
+  // Die Langhantelübungen müssen die Stange nennen, sonst steht in der
+  // Pause die Scheibenbelegung ohne das Gerät dazu.
+  const sz = alle.filter(([id]) => id.startsWith('sz_'));
+  ok('SZ-Übungen nennen die Stange',
+     sz.length > 0 && sz.every(([, e]) => e.geraet.includes('SZ')), sz.length);
+
+  // Fingerübungen gehören ans Board, und die Leistengrösse gehört dazu.
+  const board = ['repeaters_20', 'maxhang_20', 'maxhang_open'];
+  ok('Leistenübungen nennen Board und Leiste',
+     board.every(id => EXERCISES[id].geraet.includes('Beastmaker')
+                    && /mm/.test(EXERCISES[id].geraet)));
+
+  ok('Dips nennen den Barren', EXERCISES.dips.geraet.includes('Parallelbarren'));
+  ok('Zusatzlast-Varianten nennen die Weste',
+     EXERCISES.dips_weighted.geraet.includes('Weste')
+     && EXERCISES.pullup_weighted.geraet.includes('Weste'));
+  ok('Bandübungen nennen das Band', EXERCISES.band_row.geraet.includes('Türband'));
+  ok('Felsklettern nennt den Fels', EXERCISES.boulder_rock.geraet.includes('Fels'));
+
+  // Keine Angabe soll so lang werden, dass sie die Pausenanzeige sprengt.
+  const lang = alle.filter(([, e]) => e.geraet.length > 32).map(([id]) => id);
+  ok('Geräteangaben bleiben kurz', lang.length === 0, lang.join(', '));
+}
+
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

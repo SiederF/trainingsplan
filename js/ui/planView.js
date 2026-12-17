@@ -63,6 +63,7 @@ function exerciseRow(item, i, levels, stange = 8) {
   // in voller Breite und bleibt die auffälligste Angabe der Zeile.
   const werte = el('div.ex__sub', {},
     el('span.ex__presc', { text: formatPrescription(shown) }),
+    ex.geraet ? iconFact('hantel', ex.geraet) : null,
     item.rest ? iconFact('pause', formatRest(item.rest).replace('Pause ', '')) : null,
     nebensache ? el('span', { text: nebensache }) : null,
     hinweis ? el('span', { class: 'badge ' + (lvl > 0 ? 'badge--up' : 'badge--down'), text: hinweis }) : null

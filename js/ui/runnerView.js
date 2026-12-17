@@ -90,7 +90,8 @@ export function renderRunner(root, ctx) {
       el('p.runner__step', { text: `Übung ${workout.state.index + 1} von ${workout.state.items.length}` }),
       musikBlock({ kompakt: true })
     ),
-    el('h2.runner__name', { text: ex.name })
+    el('h2.runner__name', { text: ex.name }),
+    ex.geraet ? el('p.runner__geraet', {}, icon('hantel', 14), ex.geraet) : null
   ));
 
   // ---- Anzeigefenster: Vorgabe, Teilung, Scheiben ----
@@ -211,7 +212,13 @@ export function renderRunner(root, ctx) {
           const nx = getExercise(naechste.ex);
           if (!nx) return;
 
-          const zeilen = ['Als Nächstes: ' + nx.name, formatPrescription(naechste)];
+          // In der Pause steht alles, was zum Umbauen nötig ist: Gerät,
+          // Last und Scheibenbelegung. Vorher standen nur Name und
+          // Vorgabe da — man wusste also nicht, ob die Stange, die
+          // Kurzhanteln oder die Weste drankommen.
+          const zeilen = ['Als Nächstes: ' + nx.name];
+          if (nx.geraet) zeilen.push(nx.geraet);
+          zeilen.push(formatPrescription(naechste));
           if (naechste.ex.startsWith('sz_') && naechste.load) {
             zeilen.push('Scheiben: ' + scheibenHinweis(naechste.load, ctx.stangengewicht || 8));
           }

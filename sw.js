@@ -7,7 +7,7 @@
  * activate-Schritt die alten Caches auf.
  */
 
-const CACHE = 'trainingsplan-v17';
+const CACHE = 'trainingsplan-v18';
 
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
@@ -15,9 +15,9 @@ const ASSETS = [
   './js/app.js',
   './js/data/exercises.js', './js/data/plan.js',
   './js/core/storage.js', './js/core/progression.js', './js/core/schedule.js',
-  './js/core/timer.js', './js/core/crypto.js', './js/core/sync.js', './js/core/secrets.js', './js/core/readiness.js', './js/core/metrics.js', './js/core/rehab.js', './js/core/notify.js', './js/core/climbing.js', './js/core/plates.js', './js/core/videos.js', './js/core/wakelock.js', './js/core/sound.js', './js/core/workout.js',
+  './js/core/timer.js', './js/core/crypto.js', './js/core/sync.js', './js/core/secrets.js', './js/core/readiness.js', './js/core/metrics.js', './js/core/rehab.js', './js/core/notify.js', './js/core/climbing.js', './js/core/plates.js', './js/core/videos.js', './js/core/stats.js', './js/core/wakelock.js', './js/core/sound.js', './js/core/workout.js',
   './js/ui/dom.js', './js/ui/planView.js', './js/ui/runnerView.js',
-  './js/ui/timerOverlay.js', './js/ui/syncView.js', './js/ui/readinessView.js', './js/ui/climbLogView.js', './js/ui/videoView.js', './js/ui/icons.js', './js/ui/progressView.js',
+  './js/ui/timerOverlay.js', './js/ui/syncView.js', './js/ui/readinessView.js', './js/ui/climbLogView.js', './js/ui/videoView.js', './js/ui/icons.js', './js/ui/gauges.js', './js/ui/homeView.js', './js/ui/progressView.js',
   './assets/fonts/ibm-plex-sans-latin-400-normal.woff2',
   './assets/fonts/ibm-plex-sans-latin-500-normal.woff2',
   './assets/fonts/ibm-plex-sans-latin-600-normal.woff2',

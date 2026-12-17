@@ -740,5 +740,100 @@ ok('Videos sind in der Sicherung enthalten',
 resetAll();
 ok('Zurücksetzen räumt auch die Videos ab', anzahl() === 0);
 
+
+/* ---------- 24. Startseiten-Kennzahlen ---------- */
+import { uebersicht, serie, proWoche, wochenfortschritt, tageSeitLetzter, FENSTER } from './js/core/stats.js';
+
+section('24. Startseiten-Kennzahlen');
+
+const TAG = 86400000;
+const vorTagen = n => new Date(Date.now() - n * TAG).toISOString();
+const logProbe = [
+  { at: vorTagen(0),  week: 1, items: [{ ex: 'maxhang_20', sets: [{}, {}, {}] },
+                                       { ex: 'pullup_vol', sets: [{}, {}] }] },
+  { at: vorTagen(3),  week: 1, items: [{ ex: 'dips', sets: [{}, {}] }] },
+  { at: vorTagen(20), week: 2, items: [{ ex: 'hollow', sets: [{}] }] }
+];
+
+{
+  const u7 = uebersicht(logProbe, [], 7);
+  ok('7-Tage-Fenster zählt nur die jüngsten Einheiten', u7.einheiten === 2, u7.einheiten);
+  ok('Sätze werden über alle Übungen summiert', u7.saetze === 7, u7.saetze);
+
+  const u28 = uebersicht(logProbe, [], 28);
+  ok('28-Tage-Fenster nimmt die ältere Einheit mit', u28.einheiten === 3, u28.einheiten);
+
+  const alles = uebersicht(logProbe, [], 0);
+  ok('Fenster 0 bedeutet alles', alles.einheiten === 3, alles.einheiten);
+
+  ok('Fingerarbeit landet in der Fingergruppe', u7.gruppen.finger === 3, u7.gruppen.finger);
+  ok('Zugarbeit landet in der Zuggruppe', u7.gruppen.pull === 2, u7.gruppen.pull);
+  ok('Druckarbeit landet in der Druckgruppe', u7.gruppen.push === 2, u7.gruppen.push);
+
+  const leer = uebersicht([], [], 28);
+  ok('Leeres Log ergibt Nullen, keinen Absturz',
+     leer.einheiten === 0 && leer.saetze === 0 && leer.aktiveTage === 0);
+  ok('Leeres Log hat keine letzte Aktivität', leer.letzte === null);
+
+  // Zwei Einheiten am selben Tag sind ein Trainingstag
+  const doppelterTag = [{ at: vorTagen(1), week: 1, items: [{ ex: 'dips', sets: [{}] }] },
+                        { at: vorTagen(1), week: 1, items: [{ ex: 'dips', sets: [{}] }] }];
+  ok('Zwei Einheiten an einem Tag zählen als ein Trainingstag',
+     uebersicht(doppelterTag, [], 7).aktiveTage === 1);
+
+  // Fels fliesst in aktive Tage ein, aber nicht in die Satzzahl
+  const fels = [{ at: vorTagen(2), grad: '7a', ergebnis: 'send' }];
+  const uf = uebersicht(doppelterTag, fels, 7);
+  ok('Felstage zählen als aktive Tage', uf.aktiveTage === 2, uf.aktiveTage);
+  ok('Felstage erhöhen die Satzzahl nicht', uf.saetze === 2, uf.saetze);
+  ok('Felstage werden eigens gezählt', uf.felstage === 1, uf.felstage);
+}
+
+{
+  ok('Pause seit der letzten Einheit in ganzen Tagen',
+     tageSeitLetzter(logProbe, []) === 0, tageSeitLetzter(logProbe, []));
+  ok('Ohne Daten gibt es keine Pausenangabe', tageSeitLetzter([], []) === null);
+
+  // Serie: heute, gestern, vorgestern
+  const kette = [0, 1, 2].map(n => ({ at: vorTagen(n), week: 1, items: [{ ex: 'dips', sets: [{}] }] }));
+  ok('Drei Tage in Folge ergeben Serie 3', serie(kette, []) === 3, serie(kette, []));
+
+  // Lücke bricht die Serie
+  const lueckig = [0, 1, 4].map(n => ({ at: vorTagen(n), week: 1, items: [{ ex: 'dips', sets: [{}] }] }));
+  ok('Eine Lücke beendet die Serie', serie(lueckig, []) === 2, serie(lueckig, []));
+
+  // Ohne Training heute beginnt die Kette bei gestern
+  const abGestern = [1, 2].map(n => ({ at: vorTagen(n), week: 1, items: [{ ex: 'dips', sets: [{}] }] }));
+  ok('Ohne Training heute zählt die Kette ab gestern',
+     serie(abGestern, []) === 2, serie(abGestern, []));
+  ok('Ohne jede Aktivität ist die Serie null', serie([], []) === 0);
+}
+
+{
+  const w = proWoche(logProbe, 8);
+  ok('Wochen kommen aufsteigend', w[0].woche <= w[w.length - 1].woche);
+  ok('Sätze je Woche werden summiert', w.find(x => x.woche === 1).saetze === 7);
+  ok('Leeres Log ergibt keine Balken', proWoche([], 8).length === 0);
+  ok('Nur die letzten n Wochen', proWoche(
+    Array.from({ length: 20 }, (_, i) => ({ at: vorTagen(i), week: i + 1,
+      items: [{ ex: 'dips', sets: [{}] }] })), 8).length === 8);
+}
+
+{
+  const plan = [{ id: 'a' }, null, { id: 'b' }, { id: 'c' }, null, null, null];
+  ok('Keine Einheit erledigt ergibt null',
+     wochenfortschritt(plan, 1, {}).anteil === 0);
+  const halb = wochenfortschritt(plan, 1, { '1.a': true, '1.b': true });
+  ok('Zwei von drei erledigt', halb.erledigt === 2 && halb.geplant === 3);
+  ok('Anteil stimmt', Math.abs(halb.anteil - 2 / 3) < 1e-9, halb.anteil);
+  ok('Nur Ruhetage ergeben keinen Anteil statt einer Division durch null',
+     wochenfortschritt([null, null], 1, {}).anteil === 0);
+  ok('Erledigte Einheiten anderer Wochen zählen nicht',
+     wochenfortschritt(plan, 2, { '1.a': true }).erledigt === 0);
+}
+
+ok('Drei Zeitfenster stehen zur Wahl', FENSTER.length === 3);
+ok('Gesamt ist als 0 kodiert', FENSTER.some(f => f.id === 0));
+
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

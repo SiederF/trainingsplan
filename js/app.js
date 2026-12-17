@@ -17,6 +17,7 @@ import { el, clear, $, DAY_LABEL } from './ui/dom.js';
 import { renderPlan, renderWeekChips, renderDayStrip } from './ui/planView.js';
 import { renderRunner, renderSummary } from './ui/runnerView.js';
 import { renderProgress, renderSettings } from './ui/progressView.js';
+import { renderHome } from './ui/homeView.js';
 import { createTimerOverlay } from './ui/timerOverlay.js';
 import { renderSync } from './ui/syncView.js';
 import { renderReadiness } from './ui/readinessView.js';
@@ -27,24 +28,27 @@ import { aktuelleLast } from './core/metrics.js';
 import * as rehab from './core/rehab.js';
 
 /** Wird bei jeder Veröffentlichung hochgezählt, zusammen mit CACHE in sw.js. */
-export const APP_VERSION = '2.2.0';
+export const APP_VERSION = '2.3.0';
 
 /* Icons als SVG statt als Schriftzeichen: Zeichen wie ▤ oder ⚙ werden je
    nach Gerät unterschiedlich oder gar nicht dargestellt. */
 const ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.6V20h13V9.6"/><path d="M9.5 20v-5.5h5V20"/></svg>',
   plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h4M7.5 17h7"/></svg>',
   progress: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V13M9.33 19.5V8M14.67 19.5v-6M20 19.5V4"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><path d="M12 3.5v2M12 18.5v2M20.5 12h-2M5.5 12h-2M18 6l-1.4 1.4M7.4 16.6 6 18M18 18l-1.4-1.4M7.4 7.4 6 6"/></svg>'
 };
 
 const TABS = [
+  { id: 'home',     label: 'Start' },
   { id: 'plan',     label: 'Plan' },
   { id: 'progress', label: 'Fortschritt' },
   { id: 'settings', label: 'Mehr' }
 ];
 
 const app = {
-  tab: 'plan',
+  tab: 'home',
+  fenster: 28,          // Zeitraum der Kennzahlen auf der Startseite
   dayIndex: new Date().getDay() === 0 ? 6 : new Date().getDay() - 1,
   settings: store.loadSettings(),
   workout: null,
@@ -133,6 +137,10 @@ function render() {
   const inWorkout = Boolean(app.workout || app.summary || app.pending || app.climbForm);
 
   const showPlanNav = app.tab === 'plan' && !inWorkout;
+
+  // Auf der Startseite trägt das Begrüssungsband Woche und Block; die
+  // Kopfzeile würde dasselbe ein zweites Mal sagen.
+  $('.topbar').hidden = app.tab === 'home' && !inWorkout;
 
   chips.hidden = !showPlanNav;
   strip.hidden = !showPlanNav;
@@ -248,7 +256,22 @@ function render() {
     return;
   }
 
-  if (app.tab === 'plan') {
+  // Referenzvorgabe für den Max Hang: der Satz aus Woche 9, auf den sich
+  // die Prozentmarken beziehen.
+  const HANG_REFERENZ = { ex: 'maxhang_20', type: 'hold', sets: 5, hold: 10, rest: 180, load: 15 };
+
+  if (app.tab === 'home') {
+    renderHome(root, {
+      week: week(), wochenGesamt: WEEKS.length, layout: layout(), dayIndex: app.dayIndex,
+      log: store.loadLog(), boulders: store.loadBoulders(),
+      completed: store.loadCompleted(), settings: app.settings,
+      hangLast: aktuelleLast(HANG_REFERENZ, store.loadLevels()),
+      fenster: app.fenster,
+      onFenster: f => { app.fenster = f; render(); },
+      onStart: startWorkout,
+      onTab: t => { app.tab = t; render(); }
+    });
+  } else if (app.tab === 'plan') {
     renderPlan(root, {
       week: week(), layout: layout(), dayIndex: app.dayIndex,
       levels: store.loadLevels(), settings: app.settings,
@@ -256,14 +279,11 @@ function render() {
     });
   } else if (app.tab === 'progress') {
     const levels = store.loadLevels();
-    // Referenzvorgabe für den Max Hang: der Satz aus Woche 9, auf den sich
-    // die Prozentmarken beziehen.
-    const referenz = { ex: 'maxhang_20', type: 'hold', sets: 5, hold: 10, rest: 180, load: 15 };
     renderProgress(root, {
       weeks: WEEKS, week: week(), levels,
       log: store.loadLog(), completed: store.loadCompleted(),
       koerpergewicht: app.settings.koerpergewicht,
-      hangLast: aktuelleLast(referenz, levels),
+      hangLast: aktuelleLast(HANG_REFERENZ, levels),
       rehab: store.loadRehab(),
       gewichtsWarnung: gewichtsWarnung(),
       boulders: store.loadBoulders(),

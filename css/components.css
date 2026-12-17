@@ -652,3 +652,181 @@
 
 /* Über der Vorgabe: Ring füllt sich bis zum Soll, danach andere Farbe. */
 .counter__fill--ueber { stroke: var(--c-rest); filter: drop-shadow(0 0 7px rgba(127, 168, 107, .3)); }
+
+/* ==========================================================================
+   Startseite
+   ========================================================================== */
+
+/* Farbband oben: gibt der Seite einen Anfang. Ohne das beginnt jede
+   Ansicht gleich — grauer Text auf grauem Grund. */
+.hero {
+  margin: calc(var(--sp-4) * -1) calc(var(--sp-4) * -1) var(--sp-4);
+  padding-top: calc(var(--sp-5) + env(safe-area-inset-top));
+  padding: var(--sp-5) var(--sp-4) var(--sp-5);
+  background:
+    radial-gradient(120% 90% at 12% 0%, var(--c-accent-soft) 0%, transparent 62%),
+    linear-gradient(170deg, var(--c-surface) 0%, var(--c-base) 85%);
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.hero__gruss { font-size: var(--fs-sm); color: var(--c-text-dim); }
+.hero__tag {
+  font-size: var(--fs-xl); font-weight: var(--fw-semi);
+  line-height: 1.1; letter-spacing: -.02em; margin: 2px 0 6px;
+}
+.hero__block { font-size: var(--fs-xs); color: var(--c-text-muted); }
+
+/* ---------- Heutige Einheit ---------- */
+.today {
+  display: flex; align-items: center; gap: var(--sp-3);
+  width: 100%; text-align: left;
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  border: 1px solid transparent; border-radius: var(--r-md);
+  background: var(--c-accent); color: var(--c-accent-ink);
+  box-shadow: 0 6px 20px -8px var(--c-accent-glow), var(--shadow-card);
+}
+.today__text { flex: 1; min-width: 0; }
+.today__kicker { font-size: var(--fs-xs); opacity: .75; }
+.today__title {
+  font-size: var(--fs-lg); font-weight: var(--fw-semi);
+  line-height: 1.2; margin: 2px 0 var(--sp-2);
+}
+.today__facts { display: flex; gap: var(--sp-4); }
+.today__facts .fact, .today__facts .fact b, .today__facts .icon,
+.today__facts .fact__unit { color: inherit; }
+.today__facts .fact { opacity: .85; }
+.today__go {
+  flex: none; width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(0, 0, 0, .16);
+}
+.today:active { transform: scale(.99); }
+
+/* Ruhetag und erledigte Einheit sind kein Signal — ruhige Karte. */
+.today--rest, .today--done {
+  background: var(--c-surface); color: var(--c-text);
+  border-color: var(--c-line-soft); box-shadow: var(--shadow-card);
+}
+.today--rest .today__go, .today--done .today__go { background: var(--c-surface-2); }
+.today--done .today__go { color: var(--c-rest); }
+.today__note { font-size: var(--fs-sm); color: var(--c-text-dim); line-height: 1.45; }
+
+/* ---------- Ring ---------- */
+.ring { position: relative; flex: none; }
+.ring__svg { display: block; }
+.ring__track { fill: none; stroke: var(--c-surface-2); stroke-width: 8; }
+.ring__fill {
+  fill: none; stroke-width: 8; stroke-linecap: round;
+  transform: rotate(-90deg); transform-origin: 55px 55px;
+  transition: stroke-dashoffset .4s ease;
+}
+.ring__fill--accent { stroke: var(--c-accent); }
+.ring__fill--rest   { stroke: var(--c-rest); }
+.ring__mitte {
+  position: absolute; inset: 0; display: grid; place-content: center;
+  text-align: center; pointer-events: none;
+}
+.ring__wert {
+  display: block; font-size: var(--fs-xl); font-weight: var(--fw-semi);
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+.ring__einheit { display: block; font-size: 11px; color: var(--c-text-dim); margin-top: 2px; }
+.ring__label {
+  margin-top: var(--sp-2); font-size: var(--fs-xs);
+  color: var(--c-text-dim); text-align: center; line-height: 1.3;
+}
+
+.weekcard { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-4); }
+.weekcard__seite { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.weekcard__seite .card__titel { margin-bottom: 2px; }
+.kpi { display: flex; align-items: baseline; gap: var(--sp-2); }
+.kpi__wert {
+  font-size: var(--fs-lg); font-weight: var(--fw-semi);
+  font-variant-numeric: tabular-nums; min-width: 1.6em;
+}
+.kpi__lab { font-size: var(--fs-xs); color: var(--c-text-dim); }
+
+/* ---------- Segmentschalter ---------- */
+.seg {
+  display: flex; gap: 3px; padding: 3px; margin-bottom: var(--sp-3);
+  background: var(--c-surface-2); border-radius: var(--r-pill);
+}
+.seg__btn {
+  flex: 1; padding: 9px 4px; border: 0; border-radius: var(--r-pill);
+  background: none; color: var(--c-text-dim);
+  font-size: var(--fs-xs); font-weight: var(--fw-medium);
+}
+.seg__btn[aria-selected="true"] {
+  background: var(--c-accent); color: var(--c-accent-ink);
+  font-weight: var(--fw-semi);
+}
+
+/* ---------- Kacheln ---------- */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); }
+.tile {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: var(--sp-3) 2px;
+  background: var(--c-surface); border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-sm); box-shadow: var(--shadow-card);
+}
+.tile__ikon { color: var(--c-text-faint); line-height: 0; }
+.tile--finger .tile__ikon { color: var(--c-accent); }
+.tile--pull   .tile__ikon { color: #5c93c4; }
+.tile--push   .tile__ikon { color: #c48a5c; }
+.tile--core   .tile__ikon { color: #9284c4; }
+.tile__wert {
+  font-size: var(--fs-md); font-weight: var(--fw-semi);
+  font-variant-numeric: tabular-nums; line-height: 1.1;
+}
+.tile__name { font-size: var(--fs-xs); color: var(--c-text-dim); }
+
+/* ---------- Balken ---------- */
+.card__titel {
+  font-size: var(--fs-xs); color: var(--c-text-dim);
+  margin-bottom: var(--sp-3);
+}
+.card + .card, .tiles + .card, .hint + .card { margin-top: var(--sp-4); }
+.bars { display: flex; align-items: flex-end; gap: 5px; }
+.bars__col {
+  flex: 1; height: 100%;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px;
+}
+.bars__stab {
+  width: 100%; border-radius: var(--r-pill) var(--r-pill) 2px 2px;
+  background: var(--c-surface-2);
+}
+.bars__col--aktiv .bars__stab { background: var(--c-accent); }
+.bars__lab { font-size: 11px; color: var(--c-text-faint); font-variant-numeric: tabular-nums; }
+
+/* ---------- Grosse Zahl ---------- */
+.bigrow { display: flex; gap: var(--sp-6); margin-bottom: var(--sp-3); }
+.big {
+  font-size: var(--fs-xl); font-weight: var(--fw-semi);
+  font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+}
+.big--klein { font-size: var(--fs-lg); }
+.big--ziel { color: var(--c-accent); }
+.big__unit { font-size: var(--fs-sm); color: var(--c-text-dim); margin-left: 2px; }
+.big__lab { font-size: var(--fs-xs); color: var(--c-text-dim); margin-top: 2px; }
+
+/* ---------- Messlatte ---------- */
+.latte__spur {
+  position: relative; height: 10px; border-radius: var(--r-pill);
+  background: var(--c-surface-2); overflow: visible;
+}
+.latte__fuell {
+  height: 100%; border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--c-accent-soft), var(--c-accent));
+}
+.latte__marke {
+  position: absolute; top: -3px; width: 2px; height: 16px;
+  border-radius: 1px; background: var(--c-line);
+}
+.latte__marke--erreicht { background: var(--c-rest); }
+.latte__skala {
+  display: flex; justify-content: space-between;
+  margin-top: var(--sp-2); font-size: var(--fs-xs); color: var(--c-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint { font-size: var(--fs-xs); color: var(--c-text-dim); margin-top: var(--sp-2); line-height: 1.45; }

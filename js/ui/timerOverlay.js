@@ -49,7 +49,9 @@ export function createTimerOverlay({ onOpen, onClose }) {
       const rest = ph === 'rest';
       prog.classList.toggle('dial__prog--rest', rest);
       phase.classList.toggle('overlay__phase--rest', rest);
-      phase.textContent = lab;
+      // Die Pille benennt die Phase, nicht die Übung: darunter steht der
+      // Übungsname ohnehin schon, und zweimal dasselbe hilft niemandem.
+      phase.textContent = rest ? 'Pause' : (ph === 'work' && rs > 1 ? 'Belastung' : 'Satz läuft');
       rounds.textContent = rs > 1 ? `Durchgang ${round} von ${rs}` : '';
     },
     onPhase: ({ phase: ph }) => { ph === 'rest' ? sound.beepRest() : sound.beepWork(); },

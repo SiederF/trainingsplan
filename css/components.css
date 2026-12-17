@@ -262,13 +262,24 @@
 .overlay__rounds { min-height: 1.3em; font-size: var(--fs-sm); color: var(--c-text-dim); }
 .dial { position: relative; width: min(62vw, 240px); aspect-ratio: 1; }
 .overlay .dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.overlay .dial circle { fill: none; stroke-width: 3; }
+/* Der Pausenring folgt dem Stellrad: kräftiger Strich, runde Enden,
+   damit Vollbild und Trainingsansicht nicht wie zwei Apps wirken. */
+.overlay .dial circle { fill: none; stroke-width: 6; }
+.overlay .dial__track { stroke: var(--c-surface-2); }
+.overlay .dial__prog { stroke-linecap: round; filter: drop-shadow(0 0 8px var(--c-accent-glow)); }
+.overlay .dial__prog--rest { filter: drop-shadow(0 0 8px rgba(127, 168, 107, .3)); }
+.overlay__phase {
+  padding: 6px 16px; border-radius: var(--r-pill);
+  background: var(--c-accent-soft);
+}
+.overlay__phase--rest { background: color-mix(in srgb, var(--c-rest) 18%, transparent); }
 .dial__track { stroke: var(--c-line); }
 .dial__prog  { stroke: var(--c-accent); stroke-linecap: butt; transition: stroke-dashoffset .2s linear; }
 .dial__prog--rest { stroke: var(--c-rest); }
 .dial__digits {
   position: absolute; inset: 0; display: grid; place-items: center;
-  font-size: var(--fs-display); font-weight: var(--fw-medium); line-height: 1;
+  font-size: var(--fs-display); font-weight: var(--fw-semi);
+  line-height: 1; letter-spacing: -.03em;
 }
 .overlay__label {
   color: var(--c-text-muted); font-size: var(--fs-sm); max-width: 26em;
@@ -830,3 +841,110 @@
 }
 
 .hint { font-size: var(--fs-xs); color: var(--c-text-dim); margin-top: var(--sp-2); line-height: 1.45; }
+
+/* ==========================================================================
+   Abschnitte in Fortschritt und Einstellungen
+   ========================================================================== */
+
+.sect { margin-bottom: var(--sp-4); }
+.sect__kopf {
+  display: flex; align-items: center; gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.sect__ikon {
+  flex: none; width: 30px; height: 30px; border-radius: var(--r-sm);
+  display: grid; place-items: center;
+  background: var(--c-surface-2); color: var(--c-accent);
+}
+.sect__titel { font-size: var(--fs-base); font-weight: var(--fw-semi); line-height: 1.25; }
+
+/* Innerhalb einer Karte braucht der Hinweis keine eigene Marke mehr —
+   die Karte ist die Gruppe. Nur Warnungen behalten ihre Kante. */
+.sect .note {
+  padding: 0; border: 0; background: none; border-radius: 0;
+  color: var(--c-text-muted); font-size: var(--fs-sm); line-height: 1.5;
+}
+.sect .note--warn {
+  padding: var(--sp-3); border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--c-warn) 12%, transparent);
+  border-left: 3px solid var(--c-warn);
+}
+.sect .note + .note { margin-top: var(--sp-3); }
+.sect .input { margin-top: var(--sp-3); }
+.sect .btnrow { margin-top: var(--sp-3); }
+
+/* Hinweis ausserhalb einer Karte: eigenständige Karte mit Marke. */
+.note {
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--c-line-soft); border-left: 3px solid var(--c-line);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  color: var(--c-text-muted); font-size: var(--fs-sm); line-height: 1.5;
+}
+.note--warn { border-left-color: var(--c-warn); }
+
+/* Abschnittsmarke über Listen bleibt schlicht, ohne Trennlinie: die
+   Karten darunter trennen bereits. */
+.sectiontitle {
+  margin: var(--sp-5) 0 var(--sp-2);
+  padding-bottom: 0; border-bottom: 0;
+  font-size: var(--fs-xs); font-weight: var(--fw-medium);
+  color: var(--c-text-dim);
+}
+
+/* ---------- Kennzahlenraster ---------- */
+.stats {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-2); background: none; border: 0;
+}
+@media (min-width: 560px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+.stat {
+  padding: var(--sp-3); background: var(--c-surface);
+  border: 1px solid var(--c-line-soft); border-radius: var(--r-sm);
+  box-shadow: var(--shadow-card);
+}
+.sect .stat { box-shadow: none; background: var(--c-surface-2); border-color: transparent; }
+/* Proportional mit Tabellenziffern: In Mono standen "121,1 %" und
+   "unter 6c" wie aus der Schreibmaschine und sprengten die Kachel. */
+.stat__val {
+  font-family: var(--font); font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+  font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.25;
+}
+.stat__lab { margin-top: 2px; font-size: var(--fs-xs); color: var(--c-text-dim); }
+
+/* ---------- Eingabe und Pillen ---------- */
+.input {
+  min-height: var(--tap); padding: 0 var(--sp-4);
+  border: 1px solid var(--c-line); border-radius: var(--r-sm);
+  background: var(--c-inset); color: var(--c-text);
+  width: 100%; font-family: var(--font-num); font-size: var(--fs-base);
+}
+.input:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; border-color: transparent; }
+
+.chip {
+  min-height: 40px; padding: 0 var(--sp-3);
+  border: 1px solid var(--c-line); border-radius: var(--r-pill);
+  background: var(--c-surface); color: var(--c-text-muted);
+  font-size: var(--fs-sm); font-weight: var(--fw-medium);
+}
+.chip[aria-pressed="true"], .chip[aria-selected="true"] {
+  background: var(--c-accent); border-color: var(--c-accent);
+  color: var(--c-accent-ink); font-weight: var(--fw-semi);
+}
+
+/* Bewertungsknöpfe im Training als Pillen. */
+.rating { border-radius: var(--r-pill); }
+
+/* Tabelle in Kartenform: ohne Aussenlinien, Zeilen nur fein getrennt. */
+.table th { font-size: var(--fs-xs); }
+.table td { font-size: var(--fs-sm); }
+/* Pillenreihe ohne Aussenabstand, z. B. für die Fels-Tage in einer Karte. */
+/* Sieben Tage, eine Reihe: als Pillen mit Innenabstand brachen sie auf
+   390 px um und die Woche zerfiel optisch in zwei Teile. */
+.chiprow--frei {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 5px; padding-inline: 0;
+}
+.chiprow--frei .chip { padding: 0 2px; min-width: 0; }

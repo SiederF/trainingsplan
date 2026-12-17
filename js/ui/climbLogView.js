@@ -4,7 +4,9 @@
  * keinen Roman. Grad, Ergebnis, fertig — der Rest ist optional.
  */
 
-import { el, clear, statTile } from './dom.js';
+import { el, clear, statTile , abschnitt } from './dom.js';
+import { icon } from './icons.js';
+import { balken } from './gauges.js';
 import { GRADE, ERGEBNIS, bestenGrad, verteilung, entwicklung, abstandZumZiel, felstage, ZIELGRAD }
   from '../core/climbing.js';
 
@@ -71,11 +73,15 @@ export function renderClimbForm(root, { onSave, onAbbruch, vorgabeOrt }) {
 
 /** Übersicht für die Fortschrittsansicht. */
 export function renderClimbStats(root, { boulders, onNeu, onLoeschen }) {
-  root.appendChild(el('p.sectiontitle', { text: 'Bouldern am Fels' }));
+  // Alles dieses Abschnitts sammelt sich in einer Karte, statt als lose
+  // Folge von Überschrift, Text und Knopf nebeneinanderzuliegen.
+  const karte = abschnitt('Bouldern am Fels', icon('fels', 17));
+  root.appendChild(karte);
+  const an = n => karte.appendChild(n);
 
   if (!boulders.length) {
-    root.appendChild(el('div.note', { text: 'Noch nichts eingetragen. Ohne Protokoll siehst du zwar, ob deine Dips stärker werden — aber nicht, ob du dem Zielgrad näher kommst. Und genau das ist die Frage.' }));
-    root.appendChild(el('div.btnrow', {},
+    an(el('div.note', { text: 'Noch nichts eingetragen. Ohne Protokoll siehst du zwar, ob deine Dips stärker werden — aber nicht, ob du dem Zielgrad näher kommst. Und genau das ist die Frage.' }));
+    an(el('div.btnrow', {},
       el('button.btn.btn--primary', { type: 'button', text: 'Boulder eintragen', onclick: onNeu })));
     return;
   }
@@ -85,17 +91,17 @@ export function renderClimbStats(root, { boulders, onNeu, onLoeschen }) {
   const abstand = abstandZumZiel(boulders);
   const tage = felstage(boulders, 28);
 
-  root.appendChild(el('div.stats', {},
+  an(el('div.stats', {},
     statTile(best90 || '—', 'bester, 90 Tage'),
     statTile(ZIELGRAD, 'Zielgrad'),
     statTile(abstand ? String(abstand.diff) : '—', 'Grade bis zum Ziel'),
     statTile(String(tage), 'Felstage, 4 Wochen')
   ));
 
-  root.appendChild(el('div.note', { text: ent.text, style: 'margin-top:12px' }));
+  an(el('div.note', { text: ent.text, style: 'margin-top:16px' }));
 
   if (tage < 4) {
-    root.appendChild(el('div.note.note--warn', {},
+    an(el('div.note.note--warn', { style: 'margin-top:12px' },
       el('strong', { text: 'Wenig Felszeit. ' }),
       `${tage} Tage am Fels in vier Wochen. Bewegungslernen braucht Wiederholung, und das lässt sich am Board nicht ersetzen — das ist auf deinem Weg der wahrscheinlichste Engpass, nicht die Kraft.`));
   }
@@ -103,19 +109,14 @@ export function renderClimbStats(root, { boulders, onNeu, onLoeschen }) {
   // Verteilung als Balken
   const vert = verteilung(boulders, 90);
   if (vert.length) {
-    const max = Math.max(...vert.map(v => v.anzahl));
-    const bars = el('div.bars', { style: 'margin-top:16px' });
-    vert.forEach(v => bars.appendChild(el('div.bar.bar--on', {
-      style: `height:${Math.max(6, Math.round(v.anzahl / max * 72))}px`,
-      title: `${v.grad}: ${v.anzahl}`
-    })));
-    root.appendChild(bars);
-    root.appendChild(el('p.ex__meta', { text: vert.map(v => `${v.grad}: ${v.anzahl}`).join(' · '), style: 'margin-top:6px' }));
+    an(el('p.card__titel', { text: 'Verteilung der letzten 90 Tage', style: 'margin-top:20px' }));
+    an(balken(vert.map(v => ({ wert: v.anzahl, label: v.grad, aktiv: true })), { hoehe: 72 }));
   }
 
   // Letzte Einträge
   const letzte = [...boulders].reverse().slice(0, 8);
-  root.appendChild(el('table.table', { style: 'margin-top:16px' },
+  an(el('p.card__titel', { text: 'Letzte Einträge', style: 'margin-top:20px' }));
+  an(el('table.table', {},
     el('thead', {}, el('tr', {}, el('th', { text: 'Datum' }), el('th', { text: 'Boulder' }), el('th', { text: '' }))),
     el('tbody', {}, letzte.map(e => el('tr', {},
       el('td', { text: new Date(e.at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) }),
@@ -128,6 +129,6 @@ export function renderClimbStats(root, { boulders, onNeu, onLoeschen }) {
     )))
   ));
 
-  root.appendChild(el('div.btnrow', {},
+  an(el('div.btnrow', {},
     el('button.btn.btn--primary', { type: 'button', text: 'Boulder eintragen', onclick: onNeu })));
 }

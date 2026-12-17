@@ -67,3 +67,24 @@ export function statTile(wert, label) {
 }
 
 export const DAY_LABEL = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
+/**
+ * Abschnitt als Karte: Sinnbild, Überschrift, Inhalt.
+ *
+ * Vorher bestand jeder Abschnitt aus einer Überschriftszeile mit Linie
+ * darunter und losem Text — zusammengehalten nur durch Abstand. Die
+ * Karte macht die Gruppe sichtbar, und das Sinnbild lässt sie beim
+ * Scrollen auseinanderhalten, ohne dass man liest.
+ *
+ * @param {string} titel
+ * @param {Node|null} ikon Ergebnis von icon(), oder null
+ * @param {...Node} inhalt
+ */
+export function abschnitt(titel, ikon, ...inhalt) {
+  return el('section.card.sect', {},
+    el('div.sect__kopf', {},
+      ikon ? el('span.sect__ikon', {}, ikon) : null,
+      el('h3.sect__titel', { text: titel })),
+    ...inhalt
+  );
+}

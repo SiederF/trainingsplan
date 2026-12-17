@@ -3,7 +3,8 @@
  * Kennt die Krypto-Einzelheiten nicht, nur die Schnittstelle von secrets.js.
  */
 
-import { el, clear } from './dom.js';
+import { el, clear , abschnitt } from './dom.js';
+import { icon } from './icons.js';
 import { KRYPTO_INFO } from '../core/crypto.js';
 
 const feld = (label, props) => el('div.field', {},
@@ -17,7 +18,12 @@ export function renderSync(root, ctx) {
   const { eingerichtet, entsperrt, konfig, status, onEinrichten, onEntsperren, onHoch, onRunter, onAbschalten, onAuto } = ctx;
   clear(root);
 
-  root.appendChild(el('p.sectiontitle', { text: 'Geräteabgleich (verschlüsselt)' }));
+  // Der ganze Abschnitt sitzt in einer Karte wie die übrigen
+  // Einstellungen; root ist hier der Platzhalter aus renderSettings.
+  const karte = abschnitt('Geräteabgleich (verschlüsselt)', icon('stapel', 17));
+  root.appendChild(karte);
+  const anhaengen = karte.appendChild.bind(karte);
+  root = { appendChild: anhaengen };
 
   if (status) {
     root.appendChild(el('div', {

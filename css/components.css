@@ -1149,3 +1149,11 @@ a.musikbtn { text-decoration: none; }
   font-size: var(--fs-xs); color: var(--c-accent);
   word-break: break-all; user-select: all;
 }
+/* Zusammengeklappter Teil für die eigene Entwickler-App. */
+.falte { margin-top: var(--sp-3); }
+.falte summary {
+  cursor: pointer; font-size: var(--fs-sm); color: var(--c-text-dim);
+  padding: var(--sp-2) 0;
+}
+.falte summary:hover { color: var(--c-text-muted); }
+.falte[open] summary { margin-bottom: var(--sp-2); }

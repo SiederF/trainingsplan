@@ -33,7 +33,20 @@ const K_PKCE   = 'spotifyPkce';
 
 /* ---------- Client-ID ---------- */
 
-export const clientId = () => read(K_CLIENT, '') || '';
+/**
+ * Florians eigene App im Spotify-Dashboard, fest hinterlegt, damit beim
+ * Einrichten nichts abgetippt werden muss.
+ *
+ * Eine Client-ID ist kein Geheimnis: Sie steht in jeder Anmeldeanfrage
+ * und ist bei einem Browser-Client ohne Server grundsätzlich öffentlich
+ * — anders als das Client-Secret, das hier nirgends vorkommt, weil
+ * PKCE ohne es auskommt. Token bekommt nur, wer auf eine der im
+ * Dashboard eingetragenen Weiterleitungsadressen umleiten kann, und das
+ * sind ausschliesslich die Adressen dieser Seite.
+ */
+const VORGABE_CLIENT = 'e17ab4dd7e2e47bb81c7dcf211055559';
+
+export const clientId = () => (read(K_CLIENT, '') || VORGABE_CLIENT).trim();
 export const setzeClientId = id => write(K_CLIENT, String(id || '').trim());
 
 /**

@@ -149,17 +149,8 @@ export function einrichtung({ onChange, onMeldung } = {}) {
       text: 'Damit steuerst du Spotify aus dem Trainingsbildschirm: Titel, Play, Pause, Weiter. Abgespielt wird weiterhin in deiner Spotify-App, deshalb läuft die Musik auch bei gesperrtem Bildschirm.'
     }));
 
-    wurzel.appendChild(el('ol.steps', {},
-      el('li', {}, 'Auf ', el('a', { href: 'https://developer.spotify.com/dashboard', target: '_blank', rel: 'noopener', text: 'developer.spotify.com/dashboard' }), ' mit deinem Konto anmelden und „Create app“ wählen.'),
-      el('li', {}, 'Name und Beschreibung frei wählen. Bei „Redirect URI“ diese beiden Adressen eintragen — je nachdem, ob du die App vom Startbildschirm oder aus dem Browser öffnest, kommt die eine oder die andere zum Zug:'),
-      el('li', {}, ...auth.redirectKandidaten().map(a => el('code.code', { text: a }))),
-      el('li', {}, 'Unter „Which API/SDKs are you planning to use?“ die ', el('b', { text: 'Web API' }), ' ankreuzen, speichern.'),
-      el('li', {}, 'In den Einstellungen der neuen App die ', el('b', { text: 'Client ID' }), ' kopieren und hier einfügen.')
-    ));
-
-    wurzel.appendChild(feld);
     wurzel.appendChild(el('div.btnrow', {},
-      el('button.btn.btn--primary', {
+      el('button.btn.btn--primary.btn--wide', {
         type: 'button', text: 'Mit Spotify verbinden',
         onclick: async () => {
           auth.setzeClientId(feld.value);
@@ -168,8 +159,23 @@ export function einrichtung({ onChange, onMeldung } = {}) {
         }
       })
     ));
+
+    wurzel.appendChild(el('details.falte', {},
+      el('summary', { text: 'Eigene Spotify-App verwenden' }),
+      el('p.hint', { text: 'Die App ist bereits eingerichtet — der Knopf oben genügt. Wer eine eigene Entwickler-App anlegen will, folgt diesen Schritten und trägt die Client-ID unten ein.' }),
+      el('ol.steps', {},
+      el('li', {}, 'Auf ', el('a', { href: 'https://developer.spotify.com/dashboard', target: '_blank', rel: 'noopener', text: 'developer.spotify.com/dashboard' }), ' mit deinem Konto anmelden und „Create app“ wählen.'),
+      el('li', {}, 'Name und Beschreibung frei wählen. Bei „Redirect URI“ diese beiden Adressen eintragen — je nachdem, ob du die App vom Startbildschirm oder aus dem Browser öffnest, kommt die eine oder die andere zum Zug:'),
+      el('li', {}, ...auth.redirectKandidaten().map(a => el('code.code', { text: a }))),
+      el('li', {}, 'Unter „Which API/SDKs are you planning to use?“ die ', el('b', { text: 'Web API' }), ' ankreuzen, speichern.'),
+      el('li', {}, 'In den Einstellungen der neuen App die ', el('b', { text: 'Client ID' }), ' kopieren und hier einfügen.')
+      ),
+      feld,
+      el('p.hint', { text: 'Die Weiterleitungsadresse muss zeichengenau stimmen, sonst lehnt Spotify die Anmeldung ab.' })
+    ));
+
     wurzel.appendChild(el('p.hint', {
-      text: 'Die Weiterleitungsadresse muss zeichengenau stimmen, sonst lehnt Spotify die Anmeldung ab. Zugangsdaten bleiben auf diesem Gerät und wandern nicht in Sicherung oder Geräteabgleich.'
+      text: 'Zugangsdaten bleiben auf diesem Gerät und wandern nicht in Sicherung oder Geräteabgleich. Auf dem Tablet verbindest du dich also einmal gesondert.'
     }));
   }
 }

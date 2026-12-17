@@ -935,10 +935,15 @@ resetAll();
 globalThis.window = globalThis.window || { location: { href: 'https://beispiel.test/trainingsplan/?x=1#y' }, history: { replaceState() {} } };
 
 ok('Ohne Verbindung meldet die App das auch', spAuth.istVerbunden() === false);
-ok('Ohne Client-ID ist das Feld leer', spAuth.clientId() === '');
+ok('Eine Client-ID ist ab Werk hinterlegt',
+   /^[0-9a-f]{32}$/.test(spAuth.clientId()), spAuth.clientId());
+const WERK = spAuth.clientId();
 
 spAuth.setzeClientId('  abc123  ');
-ok('Client-ID wird ohne Leerzeichen gespeichert', spAuth.clientId() === 'abc123');
+ok('Eigene Client-ID überschreibt die Vorgabe', spAuth.clientId() === 'abc123');
+spAuth.setzeClientId('');
+ok('Leeres Feld fällt auf die Vorgabe zurück', spAuth.clientId() === WERK);
+spAuth.setzeClientId('abc123');
 
 ok('Weiterleitungsadresse ohne Abfrage und Anker',
    spAuth.redirectUri() === 'https://beispiel.test/trainingsplan/',
@@ -1012,7 +1017,7 @@ ok('Abmelden hinterlässt keine Verbindung', spAuth.istVerbunden() === false);
 ok('Die Client-ID überlebt das Abmelden', spAuth.clientId() === 'abc123');
 
 resetAll();
-ok('Zurücksetzen räumt auch die Client-ID ab', spAuth.clientId() === '');
+ok('Zurücksetzen stellt die Werks-Client-ID wieder her', spAuth.clientId() === WERK);
 
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

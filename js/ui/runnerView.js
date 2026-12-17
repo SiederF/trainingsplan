@@ -10,6 +10,7 @@ import { getExercise } from '../data/exercises.js';
 import { RATINGS } from '../core/progression.js';
 import { zielwert } from '../core/workout.js';
 import { hinweis as scheibenHinweis } from '../core/plates.js';
+import { videoBlock } from './videoView.js';
 
 export function renderRunner(root, ctx) {
   const { workout, onTimer, onFinish, onAbort, wakeText } = ctx;
@@ -27,14 +28,10 @@ export function renderRunner(root, ctx) {
   // ---- Kopf ----
   root.appendChild(el('div.runner', {},
     el('p.runner__step', { text: `Übung ${workout.state.index + 1} von ${workout.state.items.length}` }),
-    el('h2.runner__name', { text: ex.name }),
-    el('p.runner__target', { text: formatPrescription(item) }),
-    item.ex.startsWith('sz_') && item.load
-      ? el('p.ex__meta', { text: 'Scheiben: ' + scheibenHinweis(item.load, ctx.stangengewicht || 8) })
-      : null
+    el('h2.runner__name', { text: ex.name })
   ));
 
-  // ---- Satzfortschritt als Messbalken ----
+  // ---- Anzeigefenster: Vorgabe, Teilung, Scheiben ----
   const gauge = el('div.setgauge');
   for (let i = 0; i < gesamt; i++) {
     const seg = el('span.setgauge__seg');
@@ -42,12 +39,20 @@ export function renderRunner(root, ctx) {
     else if (i === erledigt) seg.classList.add('setgauge__seg--current');
     gauge.appendChild(seg);
   }
-  root.appendChild(gauge);
-  root.appendChild(el('p.setgauge__label', {
-    text: erledigt >= gesamt
-      ? `Alle ${gesamt} Sätze erfasst`
-      : `Satz ${erledigt + 1} von ${gesamt}`
-  }));
+
+  const scheiben = item.ex.startsWith('sz_') && item.load
+    ? scheibenHinweis(item.load, ctx.stangengewicht || 8) : null;
+
+  root.appendChild(el('div.readout.setpanel', {},
+    el('div.setpanel__row', {},
+      el('span.setpanel__target', { text: formatPrescription(item) }),
+      el('span.setpanel__count', {
+        text: erledigt >= gesamt ? `${gesamt} von ${gesamt}` : `Satz ${erledigt + 1} von ${gesamt}`
+      })
+    ),
+    gauge,
+    scheiben ? el('p.setgauge__label', { text: 'Scheiben: ' + scheiben, style: 'margin-top:8px' }) : null
+  ));
 
   // ---- Timer für die Belastung ----
   const timerRow = el('div.btnrow');
@@ -94,12 +99,11 @@ export function renderRunner(root, ctx) {
         type: 'button', 'aria-label': 'weniger',
         onclick: () => { wert = Math.max(0, wert - 1); anzeige.textContent = String(wert); }, text: '−'
       }),
-      anzeige,
+      el('div.entry__window', {}, anzeige, el('span.entry__unit', { text: einheit })),
       el('button.stepper__btn', {
         type: 'button', 'aria-label': 'mehr',
         onclick: () => { wert += 1; anzeige.textContent = String(wert); }, text: '+'
-      }),
-      el('span.entry__unit', { text: einheit })
+      })
     );
 
     const ratingRow = el('div.ratings');
@@ -159,6 +163,11 @@ export function renderRunner(root, ctx) {
   if (zaehlbar && erledigt >= gesamt) {
     root.appendChild(el('div.note', { text: 'Alle Sätze erfasst.' }));
   }
+
+  // Beispiel nur als Ergänzung, deshalb unterhalb der Satzsteuerung und
+  // eingeklappt: wer die Ausführung nachsehen will, findet es, alle
+  // anderen bleiben beim Zählen ungestört.
+  root.appendChild(videoBlock({ exerciseId: item.ex, name: ex.name, kompakt: true }));
 
   // ---- Navigation ----
   root.appendChild(el('div.btnrow', {},

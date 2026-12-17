@@ -18,6 +18,15 @@
   --c-line:        #2d373b;
   --c-line-soft:   #222a2d;
 
+  /* Flächenhierarchie wie an einem Gerät: Gehäuse, aufgesetzte Platte,
+     eingelassenes Anzeigefenster. Die Lichtkante oben an einer Platte
+     ist das, was gefrästes Metall von einem Rechteck unterscheidet. */
+  --c-panel:       #1e2528;
+  --c-panel-edge:  rgba(255, 255, 255, .055);
+  --c-inset:       #121618;
+  --c-inset-edge:  rgba(0, 0, 0, .5);
+  --shadow-panel:  0 1px 2px rgba(0, 0, 0, .4);
+
   --c-text:        #e7e4dd;   /* Magnesia */
   --c-text-muted:  #97a2a6;
   --c-text-dim:    #6b777b;
@@ -77,6 +86,12 @@
     --c-surface-2:  #eceef0;
     --c-line:       #d3d9dc;
     --c-line-soft:  #e3e7e9;
+
+    --c-panel:      #ffffff;
+    --c-panel-edge: rgba(255, 255, 255, .9);
+    --c-inset:      #eef1f2;
+    --c-inset-edge: rgba(0, 0, 0, .07);
+    --shadow-panel: 0 1px 2px rgba(23, 28, 31, .07);
 
     --c-text:       #171c1f;
     --c-text-muted: #525d62;

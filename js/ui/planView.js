@@ -8,6 +8,7 @@ import { getExercise } from '../data/exercises.js';
 import { applyLevel, effectiveLevel, describeLevel } from '../core/progression.js';
 import { boulderDaysWarning, anordnungsHinweis } from '../core/schedule.js';
 import { hinweis as scheibenHinweis } from '../core/plates.js';
+import { videoBlock } from './videoView.js';
 
 function exerciseRow(item, i, levels, stange = 8) {
   const ex = getExercise(item.ex);
@@ -19,10 +20,10 @@ function exerciseRow(item, i, levels, stange = 8) {
 
   const info = el('div.ex__info', { hidden: true },
     el('p', { text: ex.desc }),
-    el('p', {}, el('a', {
-      href: ex.link, target: '_blank', rel: 'noopener',
-      text: ex.link.includes('youtube') ? 'Video ansehen' : 'Quelle und Protokoll'
-    }))
+    videoBlock({ exerciseId: item.ex, name: ex.name }),
+    ex.link && !ex.link.includes('youtube')
+      ? el('p.ex__meta', {}, el('a', { href: ex.link, target: '_blank', rel: 'noopener', text: 'Quelle und Protokoll' }))
+      : null
   );
 
   // Nur die Langhantel braucht eine Scheibenangabe; Weste und Kurzhanteln nicht.
@@ -30,7 +31,15 @@ function exerciseRow(item, i, levels, stange = 8) {
     ? scheibenHinweis(shown.load, stange) : null;
   const meta = [formatRest(item.rest), item.note].filter(Boolean).join(' · ');
 
+  // Der Kennstreifen sagt im Vorbeiscrollen, worum es geht: Finger,
+  // Zug, Druck, Rumpf. Schneller erfassbar als der Übungsname.
+  const rail = el('span.ex__rail');
+  const gruppe = { finger: 'finger', pull: 'pull', push: 'push', prehab: 'push',
+                   core: 'core', climb: 'climb', mobility: '' }[ex.group];
+  if (gruppe) rail.classList.add('ex__rail--' + gruppe);
+
   return el('li.ex', {},
+    rail,
     el('div.ex__num', { text: String(i + 1) }),
     el('div', {},
       el('p.ex__name', { text: ex.name }),
@@ -55,10 +64,41 @@ export function renderPlan(root, ctx) {
 
   const session = layout[dayIndex];
 
-  root.appendChild(el('div.pagehead', {},
-    el('h2', { text: session ? session.title : 'Ruhetag' }),
-    el('p', { text: `Woche ${week.n} · ${DAY_LABEL[dayIndex]}` + (session ? ' · ' + session.duration : '') })
-  ));
+  if (session) {
+    const uebungen = session.items.length;
+    const saetze = session.items.reduce((n, it) => n + (it.sets || 1), 0);
+    const erledigtSchon = Boolean(completed[week.n + '.' + session.id]);
+
+    const platte = el('div.panel', {},
+      el('div.panel__head', {},
+        el('div', {},
+          el('div.panel__kicker', { text: `Woche ${week.n} · ${DAY_LABEL[dayIndex]}` }),
+          el('h2.panel__title', { text: session.title })
+        )
+      ),
+      el('div.panel__rule'),
+      el('div.panel__facts', {},
+        el('span', {}, el('b', { text: session.duration.replace(' min', '') }), ' min'),
+        el('span', {}, el('b', { text: String(uebungen) }), uebungen === 1 ? ' Übung' : ' Übungen'),
+        session.items.some(it => it.type !== 'free')
+          ? el('span', {}, el('b', { text: String(saetze) }), saetze === 1 ? ' Satz' : ' Sätze')
+          : null,
+        erledigtSchon ? el('span', { text: 'abgeschlossen' }) : null
+      ),
+      el('div.btnrow', {},
+        el('button.btn.btn--primary.btn--wide', {
+          type: 'button', onclick: () => onStart(session),
+          text: erledigtSchon ? 'Einheit wiederholen' : 'Einheit starten'
+        })
+      )
+    );
+    root.appendChild(platte);
+  } else {
+    root.appendChild(el('div.pagehead', {},
+      el('h2', { text: 'Ruhetag' }),
+      el('p', { text: `Woche ${week.n} · ${DAY_LABEL[dayIndex]}` })
+    ));
+  }
 
   const warn = boulderDaysWarning(settings.boulderDays);
   if (warn) root.appendChild(el('div.note.note--warn', {}, el('strong', { text: 'Hinweis. ' }), warn));
@@ -88,16 +128,6 @@ export function renderPlan(root, ctx) {
       'Regeneration ist Teil des Plans, nicht die Lücke dazwischen.'));
   } else {
     if (session.note) root.appendChild(el('div.note', { text: session.note }));
-
-    const erledigt = Boolean(completed[week.n + '.' + session.id]);
-
-    root.appendChild(el('div.btnrow', {},
-      el('button.btn.btn--primary.btn--wide', {
-        type: 'button', onclick: () => onStart(session),
-        text: erledigt ? 'Einheit wiederholen' : 'Einheit starten'
-      })
-    ));
-    if (erledigt) root.appendChild(el('p.ex__meta', { text: 'Diese Einheit ist in Woche ' + week.n + ' bereits abgeschlossen.' }));
 
     if (session.warmup?.length) {
       root.appendChild(el('p.sectiontitle', { text: 'Aufwärmen' }));
@@ -132,22 +162,38 @@ export function renderPlan(root, ctx) {
   }
 }
 
+/**
+ * Die 14 Wochen als Skala mit Teilung: lange Striche für Blockanfänge,
+ * kurze für die Wochen dazwischen. Eine Skala zeigt die Lage im Zyklus,
+ * eine Reihe gleicher Pillen zeigt nur Zahlen.
+ */
 export function renderWeekChips(root, { weeks, current, completed, onSelect }) {
   clear(root);
+  const strip = el('div.scale');
+  let letzterBlock = null;
+
   weeks.forEach(w => {
     const total = w.sessions.length;
     const done = w.sessions.filter(s => completed[w.n + '.' + s.id]).length;
-    const btn = el('button.chip', {
+    const blockStart = w.block !== letzterBlock;
+    letzterBlock = w.block;
+
+    const t = el('button.tick', {
       type: 'button',
       'aria-pressed': String(w.n === current),
-      'aria-label': 'Woche ' + w.n,
-      text: String(w.n),
+      'aria-label': 'Woche ' + w.n + (w.deload ? ', Deload' : ''),
       onclick: () => onSelect(w.n)
-    });
-    if (w.deload) btn.classList.add('chip--deload');
-    if (done === total && total) btn.classList.add('chip--done');
-    root.appendChild(btn);
+    },
+      el('span.tick__num', { text: String(w.n) }),
+      el('span.tick__mark')
+    );
+    if (blockStart) t.classList.add('tick--block');
+    if (done === total && total) t.classList.add('tick--done');
+    strip.appendChild(t);
   });
+
+  root.appendChild(strip);
+  root.appendChild(el('div.scale__base'));
 }
 
 export function renderDayStrip(root, { layout, week, dayIndex, completed, onSelect }) {

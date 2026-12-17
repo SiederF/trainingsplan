@@ -537,7 +537,7 @@ ok('Jede Trainingswoche hat Liegestützarbeit',
 
 /* ---------- 20. Zwischenspeicherung der laufenden Einheit ---------- */
 import { createWorkout } from './js/core/workout.js';
-import { loadActive, clearActive, resetAll } from './js/core/storage.js';
+import { loadActive, clearActive, resetAll, exportAll } from './js/core/storage.js';
 
 section('20. Zwischenspeicherung der laufenden Einheit');
 resetAll();
@@ -688,6 +688,57 @@ ok('Ohne Fels wird getrennt, obwohl Pull+Push der beste Nachbar waere',
 // Auch in Deload-Wochen
 ok('Deload-Woche ohne Fels bleibt getrennt',
    hartePaare(scheduleWeek(WEEKS[4], [])).length === 0);
+
+
+/* ---------- 23. Beispielvideos ---------- */
+import { kennungAus, merken, fuer, entfernen, anzahl, bildUrl, playerUrl } from './js/core/videos.js';
+
+section('23. Beispielvideos');
+resetAll();
+
+ok('watch?v= wird erkannt',
+   kennungAus('https://www.youtube.com/watch?v=dQw4w9WgXcQ') === 'dQw4w9WgXcQ');
+ok('Zusatzparameter stören nicht',
+   kennungAus('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s') === 'dQw4w9WgXcQ');
+ok('youtu.be wird erkannt',
+   kennungAus('https://youtu.be/dQw4w9WgXcQ?si=abc') === 'dQw4w9WgXcQ');
+ok('Shorts werden erkannt',
+   kennungAus('https://www.youtube.com/shorts/dQw4w9WgXcQ') === 'dQw4w9WgXcQ');
+ok('Einbettungsadresse wird erkannt',
+   kennungAus('https://www.youtube.com/embed/dQw4w9WgXcQ') === 'dQw4w9WgXcQ');
+ok('Blanke Kennung wird übernommen', kennungAus('dQw4w9WgXcQ') === 'dQw4w9WgXcQ');
+ok('Leere Eingabe ergibt nichts', kennungAus('') === null && kennungAus(null) === null);
+ok('Fremde Adresse ergibt nichts', kennungAus('https://vimeo.com/12345') === null);
+ok('Zu kurze Kennung wird abgelehnt', kennungAus('abc') === null);
+
+ok('Noch kein Video hinterlegt', fuer('dips') === null && anzahl() === 0);
+merken('dips', 'https://youtu.be/dQw4w9WgXcQ');
+ok('Video wird hinterlegt', fuer('dips') === 'dQw4w9WgXcQ');
+ok('Zähler stimmt', anzahl() === 1);
+ok('Andere Übungen bleiben leer', fuer('pullup_vol') === null);
+
+let warfFehler = false;
+try { merken('pullup_vol', 'kein link'); } catch { warfFehler = true; }
+ok('Unbrauchbare Eingabe wird abgelehnt', warfFehler);
+ok('Nach dem Fehler ist nichts hinterlegt', fuer('pullup_vol') === null);
+
+entfernen('dips');
+ok('Entfernen wirkt', fuer('dips') === null && anzahl() === 0);
+
+ok('Vorschaubild zeigt auf YouTube-Bildserver',
+   bildUrl('dQw4w9WgXcQ') === 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+ok('Player läuft ohne Cookies', playerUrl('dQw4w9WgXcQ').includes('youtube-nocookie.com'));
+ok('Player spielt im Element, nicht im Vollbild',
+   playerUrl('dQw4w9WgXcQ').includes('playsinline=1'));
+ok('Keine Fremdvorschläge am Ende', playerUrl('dQw4w9WgXcQ').includes('rel=0'));
+
+// Hinterlegte Videos müssen mitgesichert und mitsynchronisiert werden
+merken('dips', 'dQw4w9WgXcQ');
+const sicherung = JSON.parse(JSON.stringify(exportAll ? exportAll() : {}));
+ok('Videos sind in der Sicherung enthalten',
+   !!(sicherung.videos && sicherung.videos.dips), JSON.stringify(Object.keys(sicherung)));
+resetAll();
+ok('Zurücksetzen räumt auch die Videos ab', anzahl() === 0);
 
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

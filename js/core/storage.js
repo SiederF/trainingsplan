@@ -129,7 +129,8 @@ export function exportAll() {
     exportedAt: new Date().toISOString(),
     settings: loadSettings(), levels: loadLevels(),
     log: loadLog(), completed: loadCompleted(),
-    rehab: loadRehab(), weights: loadWeights(), boulders: loadBoulders()
+    rehab: loadRehab(), weights: loadWeights(), boulders: loadBoulders(),
+    videos: read('videos', {})
   };
 }
 
@@ -142,8 +143,9 @@ export function importAll(data) {
   if (data.rehab)     write('rehab', data.rehab);
   if (data.weights)   write('weights', data.weights);
   if (data.boulders)  write('boulders', data.boulders);
+  if (data.videos)    write('videos', data.videos);
 }
 
 export function resetAll() {
-  ['settings', 'levels', 'log', 'completed', 'rehab', 'weights', 'boulders', 'activeWorkout'].forEach(remove);
+  ['settings', 'levels', 'log', 'completed', 'rehab', 'weights', 'boulders', 'activeWorkout', 'videos'].forEach(remove);
 }

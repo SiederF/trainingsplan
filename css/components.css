@@ -328,3 +328,198 @@
   .dial__digits { font-size: 2.4rem; }
   .overlay { gap: var(--sp-2); padding: var(--sp-3); }
 }
+
+/* ==========================================================================
+   Gerätesprache: Platten, Anzeigefenster, Skalen.
+
+   Der Unterschied zwischen "Text mit Linien" und einer gestalteten
+   Oberfläche liegt in drei Dingen: Flächen haben eine Kante und eine
+   Lichtkante, Messwerte sitzen eingelassen statt frei im Raum, und
+   Skalen haben eine Teilung.
+   ========================================================================== */
+
+.panel {
+  position: relative;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-panel);
+  padding: var(--sp-4);
+}
+/* Lichtkante: 1 px heller Strich innen oben. */
+.panel::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: var(--c-panel-edge);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  pointer-events: none;
+}
+.panel + .panel { margin-top: var(--sp-3); }
+
+.panel__head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--sp-3);
+}
+.panel__kicker { font-size: var(--fs-xs); color: var(--c-text-dim); }
+.panel__title {
+  margin-top: 2px; font-size: var(--fs-lg); font-weight: var(--fw-semi);
+  line-height: 1.2; letter-spacing: -0.015em;
+}
+.panel__rule {
+  height: 1px; margin: var(--sp-3) calc(var(--sp-4) * -1);
+  background: var(--c-line-soft);
+}
+.panel__facts {
+  display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-xs); color: var(--c-text-muted);
+}
+.panel__facts b {
+  font-family: var(--font-num); font-weight: var(--fw-medium);
+  color: var(--c-text); font-variant-numeric: tabular-nums;
+}
+
+/* Anzeigefenster: eingelassen, dunkler als die Platte. */
+.readout {
+  background: var(--c-inset);
+  border: 1px solid var(--c-inset-edge);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+}
+.readout__val {
+  font-family: var(--font-num); font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xl); font-weight: var(--fw-medium);
+  line-height: 1.1; letter-spacing: -0.02em;
+}
+.readout__unit { margin-left: 3px; font-size: var(--fs-sm); color: var(--c-text-dim); }
+.readout__lab { margin-top: 3px; font-size: var(--fs-xs); color: var(--c-text-dim); }
+
+/* Wochenskala mit Teilung statt loser Zahlenreihe. */
+.scale {
+  position: relative;
+  display: flex; gap: 0; overflow-x: auto;
+  padding: var(--sp-2) var(--sp-4) 0;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.scale::-webkit-scrollbar { display: none; }
+@media (min-width: 860px) { .scale { padding-inline: 0; } }
+
+.tick {
+  flex: 0 0 auto; width: 34px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding-bottom: var(--sp-2);
+  color: var(--c-text-dim); font-size: var(--fs-xs);
+  scroll-snap-align: center; background: none; border: 0;
+}
+.tick__num {
+  font-family: var(--font-num); font-variant-numeric: tabular-nums;
+  font-size: var(--fs-sm); line-height: 1;
+}
+.tick__mark { width: 1px; height: 7px; background: var(--c-line); }
+.tick--block .tick__mark { height: 11px; background: var(--c-text-dim); }
+.tick--done .tick__mark { background: var(--c-rest); }
+.tick[aria-pressed="true"] { color: var(--c-accent); }
+.tick[aria-pressed="true"] .tick__mark { height: 13px; width: 2px; background: var(--c-accent); }
+.scale__base {
+  height: 1px; margin: 0 var(--sp-4) 0; background: var(--c-line);
+}
+@media (min-width: 860px) { .scale__base { margin-inline: 0; } }
+
+/* Übungszeile mit Kennstreifen links statt nackter Nummer. */
+.ex {
+  grid-template-columns: 3px 18px minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: start;
+  padding: var(--sp-3) 0;
+}
+.ex__rail { width: 3px; border-radius: 2px; background: var(--c-line); align-self: stretch; }
+.ex__rail--finger { background: var(--c-accent); }
+.ex__rail--pull   { background: #6f8fa8; }
+.ex__rail--push   { background: #a8836f; }
+.ex__rail--core   { background: #8a8aa8; }
+.ex__rail--climb  { background: var(--c-rest); }
+
+/* Satzanzeige im Trainingsmodus: Fenster mit Vorgabe und Teilung. */
+.setpanel { margin: var(--sp-3) 0; }
+.setpanel__row {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--sp-3); margin-bottom: var(--sp-2);
+}
+/* Proportional, nicht Schreibmaschine: Die Vorgabe ist ein Satz, kein
+   Messwert. In Mono zerfiel "4 × (7 s an / 3 s ab × 6)" in weit
+   auseinanderstehende Zeichen und brach mitten im Ausdruck um. */
+.setpanel__target {
+  font-family: var(--font); font-variant-numeric: tabular-nums;
+  font-size: var(--fs-md); line-height: 1.35; text-wrap: balance;
+  color: var(--c-accent); font-weight: var(--fw-medium);
+}
+.setpanel__count { font-size: var(--fs-xs); color: var(--c-text-dim); }
+
+/* Eingabefenster: die Zahl sitzt eingelassen, die Tasten stehen auf. */
+.entry {
+  display: grid; grid-template-columns: var(--tap) 1fr var(--tap);
+  align-items: stretch; gap: var(--sp-2);
+  margin: var(--sp-3) 0 var(--sp-2);
+}
+.entry__window {
+  background: var(--c-inset);
+  border: 1px solid var(--c-inset-edge);
+  border-radius: var(--r-md);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: var(--sp-2);
+}
+.stepper__val { font-size: var(--fs-display); font-weight: var(--fw-medium); line-height: 1; }
+.entry__unit { margin-top: 2px; font-size: var(--fs-xs); color: var(--c-text-dim); }
+.stepper__btn {
+  width: 100%; height: auto; min-height: var(--tap);
+  background: var(--c-panel);
+  border: 1px solid var(--c-line); border-radius: var(--r-md);
+  box-shadow: var(--shadow-panel);
+  font-size: var(--fs-lg); color: var(--c-text-muted);
+}
+
+/* Kennzahlen als Fensterreihe statt als Textraster. */
+.stats { gap: var(--sp-2); background: none; border: 0; }
+.stat {
+  background: var(--c-inset);
+  border: 1px solid var(--c-inset-edge);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+}
+
+/* ---------- Beispielvideo ---------- */
+.video { margin-top: var(--sp-2); }
+
+/* Standbild mit Abspieltaste: ein Tipp, und es läuft. Der Player wird
+   erst dann eingehängt — vorher lädt die Seite nichts von YouTube. */
+.video__thumb {
+  position: relative; display: block; width: 100%;
+  aspect-ratio: 16 / 9; border: 1px solid var(--c-line);
+  border-radius: var(--r-md); background: var(--c-inset) center/cover no-repeat;
+  overflow: hidden;
+}
+.video__play {
+  position: absolute; inset: 0; margin: auto;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: rgba(10, 14, 16, .72);
+  border: 1px solid rgba(255, 255, 255, .35);
+  backdrop-filter: blur(2px);
+}
+.video__play::after {
+  content: ''; position: absolute; inset: 0; margin: auto;
+  width: 0; height: 0; margin-left: 20px;
+  border-left: 15px solid #fff;
+  border-top: 9px solid transparent; border-bottom: 9px solid transparent;
+}
+.video__thumb:hover .video__play { background: rgba(10, 14, 16, .85); }
+
+.video__frame {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  border: 1px solid var(--c-line); border-radius: var(--r-md);
+  overflow: hidden; background: #000;
+}
+.video__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.video__foot {
+  display: flex; align-items: center; gap: var(--sp-4);
+  margin-top: var(--sp-2); font-size: var(--fs-xs);
+}

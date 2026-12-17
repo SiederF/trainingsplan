@@ -22,9 +22,26 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const CSS_FILES = ['tokens', 'base', 'layout', 'components'];
 
-const css = (await Promise.all(
+let css = (await Promise.all(
   CSS_FILES.map(n => readFile(`css/${n}.css`, 'utf8'))
 )).join('\n');
+
+// Schriften einbetten: Die Einzeldatei liegt ohne assets-Ordner irgendwo
+// auf der Platte, sonst fiele sie auf die Systemschrift zurück und die
+// Vorschau zeigte etwas anderes als die installierte App.
+const FONTS = [
+  'ibm-plex-sans-latin-400-normal',
+  'ibm-plex-sans-latin-500-normal',
+  'ibm-plex-sans-latin-600-normal',
+  'ibm-plex-mono-latin-500-normal'
+];
+for (const name of FONTS) {
+  const b64 = (await readFile(`assets/fonts/${name}.woff2`)).toString('base64');
+  css = css.replace(
+    `url('../assets/fonts/${name}.woff2')`,
+    `url('data:font/woff2;base64,${b64}')`
+  );
+}
 
 const bundle = await build({
   entryPoints: ['js/app.js'],

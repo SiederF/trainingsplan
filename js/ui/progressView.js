@@ -2,7 +2,7 @@
  * progressView.js — Fortschritt und Einstellungen.
  */
 
-import { el, clear, DAY_LABEL, num } from './dom.js';
+import { el, clear, DAY_LABEL, num, statTile } from './dom.js';
 import { getExercise, GROUPS } from '../data/exercises.js';
 import { effectiveLevel, describeLevel, daysSince, weekAdvice } from '../core/progression.js';
 import { isPersistent } from '../core/storage.js';
@@ -28,9 +28,9 @@ export function renderProgress(root, ctx) {
 
   root.appendChild(el('div.stats', {},
     el('div.stat', {}, el('div.stat__val', { text: `${doneWeek}/${week.sessions.length}` }), el('div.stat__lab', { text: 'diese Woche' })),
-    el('div.stat', {}, el('div.stat__val', { text: String(doneAll) }), el('div.stat__lab', { text: 'Einheiten gesamt' })),
-    el('div.stat', {}, el('div.stat__val', { text: String(Math.round(doneAll / total * 100)) + '%' }), el('div.stat__lab', { text: 'vom Zyklus' })),
-    el('div.stat', {}, el('div.stat__val', { text: letzte === null ? '—' : letzte === 0 ? 'heute' : letzte + 'd' }), el('div.stat__lab', { text: 'letztes Training' }))
+    statTile(String(doneAll), 'Einheiten gesamt'),
+    statTile(String(Math.round(doneAll / total * 100)) + '%', 'vom Zyklus'),
+    statTile(letzte === null ? '—' : letzte === 0 ? 'heute' : letzte + 'd', 'letztes Training')
   ));
 
   // ---- Bouldern: das eigentliche Ziel zuerst ----
@@ -51,10 +51,10 @@ export function renderProgress(root, ctx) {
     root.appendChild(el('div.note', { text: 'Trag unter Mehr dein Körpergewicht ein, dann erscheint hier die entscheidende Kennzahl: die Hanglast in Prozent des Körpergewichts.' }));
   } else {
     root.appendChild(el('div.stats', {},
-      el('div.stat', {}, el('div.stat__val', { text: pct.toLocaleString('de-DE') + ' %' }), el('div.stat__lab', { text: 'Max Hang 20 mm' })),
-      el('div.stat', {}, el('div.stat__val', { text: kg.toLocaleString('de-DE') + ' kg' }), el('div.stat__lab', { text: 'Körpergewicht' })),
-      el('div.stat', {}, el('div.stat__val', { text: '+' + num(last) + ' kg' }), el('div.stat__lab', { text: 'Zusatzlast' })),
-      el('div.stat', {}, el('div.stat__val', { text: ein.erreicht ? ein.erreicht.grad.split(' / ')[0] : 'unter 6c' }), el('div.stat__lab', { text: 'entspricht etwa' }))
+      statTile(pct.toLocaleString('de-DE') + ' %', 'Max Hang 20 mm'),
+      statTile(kg.toLocaleString('de-DE') + ' kg', 'Körpergewicht'),
+      statTile('+' + num(last) + ' kg', 'Zusatzlast'),
+      statTile(ein.erreicht ? ein.erreicht.grad.split(' / ')[0] : 'unter 6c', 'entspricht etwa')
     ));
 
     const bis7c = kiloBis(kg, 158, last);
@@ -190,7 +190,7 @@ export function renderSettings(root, ctx) {
   root.appendChild(el('div.note', { text: 'Grundlage für das Kraft-Gewichts-Verhältnis. Morgens nüchtern wiegen, einmal pro Woche reicht.' }));
   const gewFeld = el('input', {
     type: 'number', step: '0.1', min: '30', max: '200', value: String(settings.koerpergewicht ?? ''),
-    style: 'min-height:44px;padding:0 12px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);color:var(--c-text);width:100%;margin-top:12px'
+    class: 'input', style: 'margin-top:12px'
   });
   root.appendChild(gewFeld);
   root.appendChild(el('div.btnrow', {},
@@ -205,7 +205,7 @@ export function renderSettings(root, ctx) {
   root.appendChild(el('div.note', { text: 'Eigengewicht deiner Stange. Alle Lastangaben verstehen sich inklusive Stange, und daraus rechnet die App die Scheiben pro Seite aus. Üblich sind 7 bis 10 kg — einmal nachwiegen lohnt sich.' }));
   const stangeFeld = el('input', {
     type: 'number', step: '0.5', min: '2', max: '20', value: String(settings.stangengewicht ?? 8),
-    style: 'min-height:44px;padding:0 12px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);color:var(--c-text);width:100%;margin-top:12px'
+    class: 'input', style: 'margin-top:12px'
   });
   root.appendChild(stangeFeld);
   root.appendChild(el('div.btnrow', {},

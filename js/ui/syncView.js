@@ -9,8 +9,7 @@ import { KRYPTO_INFO } from '../core/crypto.js';
 const feld = (label, props) => el('div.field', {},
   el('label.field__label', { text: label }),
   el('input', {
-    style: 'min-height:44px;padding:0 12px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);color:var(--c-text);width:100%',
-    ...props
+    class: 'input', ...props
   })
 );
 

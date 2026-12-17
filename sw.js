@@ -7,7 +7,7 @@
  * activate-Schritt die alten Caches auf.
  */
 
-const CACHE = 'trainingsplan-v14';
+const CACHE = 'trainingsplan-v15';
 
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
@@ -18,6 +18,10 @@ const ASSETS = [
   './js/core/timer.js', './js/core/crypto.js', './js/core/sync.js', './js/core/secrets.js', './js/core/readiness.js', './js/core/metrics.js', './js/core/rehab.js', './js/core/notify.js', './js/core/climbing.js', './js/core/plates.js', './js/core/wakelock.js', './js/core/sound.js', './js/core/workout.js',
   './js/ui/dom.js', './js/ui/planView.js', './js/ui/runnerView.js',
   './js/ui/timerOverlay.js', './js/ui/syncView.js', './js/ui/readinessView.js', './js/ui/climbLogView.js', './js/ui/progressView.js',
+  './assets/fonts/ibm-plex-sans-latin-400-normal.woff2',
+  './assets/fonts/ibm-plex-sans-latin-500-normal.woff2',
+  './assets/fonts/ibm-plex-sans-latin-600-normal.woff2',
+  './assets/fonts/ibm-plex-mono-latin-500-normal.woff2',
   './assets/icon-192.png', './assets/apple-touch-icon-180.png', './assets/icon-512.png', './assets/icon-maskable-512.png'
 ];
 

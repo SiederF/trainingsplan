@@ -86,6 +86,6 @@
   .tabbar { display: none; }
 }
 
-@media (min-width: 1100px) {
-  :root { --content-max: 780px; }
-}
+/* Keine breitere Spalte auf großen Schirmen: 680 px halten die Zeile
+   unter 75 Zeichen, und eine Schaltfläche über die volle Breite sieht
+   am Rechner nach Baustelle aus. */

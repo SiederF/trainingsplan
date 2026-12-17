@@ -1,42 +1,52 @@
 /* ==========================================================================
    tokens.css — einzige Quelle für Farben, Typografie, Abstände, Radien.
    Wer das Aussehen ändern will, ändert nur diese Datei.
+
+   Gestaltungsidee: ein Messinstrument, keine Lifestyle-App. Die Werte, die
+   hier stehen — Last, Sekunden, Prozent Körpergewicht — sind Messgrößen,
+   und sie sollen auch so aussehen. Daher Graphit statt Creme, ein kühler
+   Signalton statt Orange, und IBM Plex Mono für jede Zahl, die eine
+   Messung ist. Plex ist für ein Technikunternehmen gezeichnet worden und
+   hat die dafür nötigen Tabellenziffern.
    ========================================================================== */
 
 :root {
-  /* Farbwelt: kühler Kalkstein mit Alpenglühen-Akzent */
-  --c-base:        #1b2126;
-  --c-surface:     #232c32;
-  --c-surface-2:   #2b363d;
-  --c-line:        #35434c;
-  --c-line-soft:   #2c383f;
+  /* ---- Dunkel: der Normalfall. Trainiert wird im Keller, abends. ---- */
+  --c-base:        #14181a;   /* Graphit, leicht kühl */
+  --c-surface:     #1b2124;
+  --c-surface-2:   #232b2f;
+  --c-line:        #2d373b;
+  --c-line-soft:   #222a2d;
 
-  --c-text:        #ecE8df;
-  --c-text-muted:  #97a6ae;
-  --c-text-dim:    #6d7d87;
+  --c-text:        #e7e4dd;   /* Magnesia */
+  --c-text-muted:  #97a2a6;
+  --c-text-dim:    #6b777b;
 
-  --c-accent:      #e9a93c;   /* Aktion, aktiver Zustand */
-  --c-accent-ink:  #1b2126;
-  --c-cool:        #6fbfc9;   /* Sekundär, Information */
-  --c-rest:        #8aa37a;   /* Pausen */
-  --c-warn:        #d98b6a;   /* Hinweise, Rückstufung */
+  --c-accent:      #3fb8cf;   /* Signal: was gerade zählt */
+  --c-accent-ink:  #0b1113;
+  --c-accent-soft: #1d3c44;
+  --c-rest:        #7fa86b;   /* Pause */
+  --c-warn:        #d98e4a;   /* Hinweis, Rückstufung */
+  --c-alert:       #d1624f;   /* Schmerz, Abbruch */
 
-  /* Typografie */
-  --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* ---- Schrift ---- */
+  --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-num: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Enge Skala, Schritt ~1,2. Auf 390 px darf nichts die Zeile sprengen. */
   --fs-xs:   0.75rem;
-  --fs-sm:   0.875rem;
-  --fs-base: 1rem;
+  --fs-sm:   0.8125rem;
+  --fs-base: 0.9375rem;
   --fs-md:   1.0625rem;
-  --fs-lg:   1.375rem;
-  --fs-xl:   1.75rem;
-  --fs-huge: clamp(3.5rem, 18vw, 5.5rem);
+  --fs-lg:   1.25rem;
+  --fs-xl:   1.5rem;
+  --fs-display: clamp(2.5rem, 14vw, 4rem);
 
   --fw-regular: 400;
   --fw-medium:  500;
   --fw-semi:    600;
-  --fw-bold:    700;
 
-  /* Abstände */
+  /* ---- Maß ---- */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -45,37 +55,38 @@
   --sp-6: 32px;
   --sp-7: 48px;
 
-  /* Form */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
+  /* Kleine Radien: ein Instrument ist kantig, keine Seifenblase. */
+  --r-sm: 3px;
+  --r-md: 5px;
+  --r-lg: 8px;
 
-  --tap: 44px;                 /* Mindestgröße für Touch-Ziele */
-  --tabbar-h: 58px;            /* Höhe der festen Taskleiste auf dem Handy */
-  --content-max: 720px;
-  --shell-max: 1180px;
-  --sidebar-w: 260px;
+  --tap: 46px;
+  --tabbar-h: 56px;
+  --content-max: 680px;
+  --shell-max: 1100px;
+  --sidebar-w: 232px;
 
-  --shadow: 0 6px 24px rgba(0, 0, 0, .35);
-  --ring: 0 0 0 2px var(--c-cool);
+  --ring: 0 0 0 2px var(--c-accent);
 }
 
-/* Hellmodus: nur Tokens werden überschrieben, keine Regel doppelt. */
+/* ---- Hell: kein Creme, sondern Papier aus dem Laborausdruck. ---- */
 @media (prefers-color-scheme: light) {
   :root {
-    --c-base:       #f6f4ef;
+    --c-base:       #f7f8f8;
     --c-surface:    #ffffff;
-    --c-surface-2:  #eeeae2;
-    --c-line:       #d9d3c8;
-    --c-line-soft:  #e6e1d8;
-    --c-text:       #22292e;
-    --c-text-muted: #5d6a73;
-    --c-text-dim:   #86939c;
-    --c-accent:     #b9761a;
-    --c-accent-ink: #ffffff;
-    --c-cool:       #2b7f8c;
-    --c-rest:       #4f7343;
-    --c-warn:       #a9522c;
-    --shadow: 0 6px 24px rgba(30, 40, 50, .12);
+    --c-surface-2:  #eceef0;
+    --c-line:       #d3d9dc;
+    --c-line-soft:  #e3e7e9;
+
+    --c-text:       #171c1f;
+    --c-text-muted: #525d62;
+    --c-text-dim:   #7b868b;
+
+    --c-accent:      #0d7a8f;
+    --c-accent-ink:  #ffffff;
+    --c-accent-soft: #daeff3;
+    --c-rest:        #4a7338;
+    --c-warn:        #96601f;
+    --c-alert:       #a63c2b;
   }
 }

@@ -39,13 +39,11 @@ function exerciseRow(item, i, levels, stange = 8) {
       meta ? el('p.ex__meta', { text: meta }) : null,
       hinweis ? el('p.ex__meta', {},
         el('span', { class: 'badge ' + (lvl > 0 ? 'badge--up' : 'badge--down'), text: hinweis })) : null,
-      el('div.btnrow', {},
-        el('button.btn.btn--sm', {
-          type: 'button',
-          onclick: e => { info.hidden = !info.hidden; e.currentTarget.textContent = info.hidden ? 'Erklärung' : 'Schließen'; },
-          text: 'Erklärung'
-        })
-      ),
+      el('button.ex__toggle', {
+        type: 'button',
+        onclick: e => { info.hidden = !info.hidden; e.currentTarget.textContent = info.hidden ? 'Erklärung' : 'Schließen'; },
+        text: 'Erklärung'
+      }),
       info
     )
   );

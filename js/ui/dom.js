@@ -47,12 +47,23 @@ export function formatPrescription(item) {
     return `${item.sets} × ${num(item.hold)} s${seite}${last}`;
   if (item.type === 'interval')
     return `${item.sets} × (${item.work} s an / ${item.pause} s ab × ${item.rounds})${last}`;
-  return 'Freies Training';
+  return 'ohne feste Vorgabe';
 }
 
 export function formatRest(seconds) {
   if (!seconds) return null;
   return seconds >= 60 ? `Pause ${num(seconds / 60)} min` : `Pause ${seconds} s`;
+}
+
+/** Kennzahl-Kachel. Werte ohne Ziffer bekommen keine Mono, weil Wörter
+ *  darin wie eine Fehlfunktion aussehen. */
+export function statTile(wert, label) {
+  const text = String(wert);
+  const istZahl = /\d/.test(text);
+  return el('div.stat', {},
+    el('div', { class: 'stat__val' + (istZahl ? '' : ' stat__val--text'), text }),
+    el('div.stat__lab', { text: label })
+  );
 }
 
 export const DAY_LABEL = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];

@@ -1,13 +1,36 @@
 /* ==========================================================================
-   base.css — Reset, Grundtypografie, globale Zustände. Keine Komponenten.
+   base.css — Schriftbindung, Reset, Grundtypografie. Keine Komponenten.
    ========================================================================== */
+
+/* Schriften liegen im Projekt, nicht bei Google: Die App soll im Keller
+   ohne Empfang genauso aussehen wie online. */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('../assets/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('../assets/fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('../assets/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
 
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
   -webkit-text-size-adjust: 100%;
   /* clip statt hidden: verhindert seitliches Scrollen, ohne position:sticky
-     zu zerstoeren — overflow:hidden wuerde die Kopfzeile mitnehmen. */
+     zu zerstören — overflow:hidden würde die Kopfzeile mitnehmen. */
   overflow-x: clip;
 }
 
@@ -18,31 +41,35 @@ body {
   font-family: var(--font);
   font-size: var(--fs-base);
   line-height: 1.5;
-  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
   overflow-x: clip;
-  /* Lange Woerter und Adressen sprengen sonst schmale Bildschirme. */
   overflow-wrap: break-word;
 }
 
 h1, h2, h3, p, ul, ol { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 
-a { color: var(--c-cool); text-decoration: none; }
-a:hover { text-decoration: underline; }
-
-button, input, select {
-  font: inherit;
+/* Mono nur für abgelesene Werte — Timerstand, erfasste Zahl, Kennzahl,
+   Wochennummer. Auf ganzen Vorgabe-Zeilen wirkte sie wie Schreibmaschine,
+   deshalb tragen die nur Tabellenziffern, damit Spalten trotzdem stehen. */
+.num, .dial__digits, .stepper__val, .chip {
+  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
-  color: inherit;
+  letter-spacing: -0.015em;
+}
+.ex__presc, .runner__target, .table td, .setgauge__label, .entry__unit {
+  font-variant-numeric: tabular-nums;
 }
 
+a { color: var(--c-accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: none; padding: 0; }
 
 :focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--r-sm); }
 
-/* Vom Bildschirm verborgen, für Screenreader vorhanden */
 .sr-only {
   position: absolute; width: 1px; height: 1px;
   padding: 0; margin: -1px; overflow: hidden;

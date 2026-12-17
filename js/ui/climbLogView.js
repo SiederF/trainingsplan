@@ -4,7 +4,7 @@
  * keinen Roman. Grad, Ergebnis, fertig — der Rest ist optional.
  */
 
-import { el, clear } from './dom.js';
+import { el, clear, statTile } from './dom.js';
 import { GRADE, ERGEBNIS, bestenGrad, verteilung, entwicklung, abstandZumZiel, felstage, ZIELGRAD }
   from '../core/climbing.js';
 
@@ -51,9 +51,9 @@ export function renderClimbForm(root, { onSave, onAbbruch, vorgabeOrt }) {
   ));
 
   // Ort und Notiz
-  const feldStil = 'min-height:44px;padding:0 12px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);color:var(--c-text);width:100%;margin-top:12px';
-  const ort = el('input', { type: 'text', placeholder: 'Ort oder Sektor', value: vorgabeOrt || '', style: feldStil });
-  const notiz = el('input', { type: 'text', placeholder: 'Notiz, etwa Griffart oder was gefehlt hat', style: feldStil });
+  const feldStil = 'margin-top:12px';
+  const ort = el('input', { type: 'text', placeholder: 'Ort oder Sektor', value: vorgabeOrt || '', class: 'input', style: feldStil });
+  const notiz = el('input', { type: 'text', placeholder: 'Notiz, etwa Griffart oder was gefehlt hat', class: 'input', style: feldStil });
   root.appendChild(el('p.sectiontitle', { text: 'Optional' }));
   root.appendChild(ort);
   root.appendChild(notiz);
@@ -86,10 +86,10 @@ export function renderClimbStats(root, { boulders, onNeu, onLoeschen }) {
   const tage = felstage(boulders, 28);
 
   root.appendChild(el('div.stats', {},
-    el('div.stat', {}, el('div.stat__val', { text: best90 || '—' }), el('div.stat__lab', { text: 'bester, 90 Tage' })),
-    el('div.stat', {}, el('div.stat__val', { text: ZIELGRAD }), el('div.stat__lab', { text: 'Zielgrad' })),
-    el('div.stat', {}, el('div.stat__val', { text: abstand ? String(abstand.diff) : '—' }), el('div.stat__lab', { text: 'Grade bis zum Ziel' })),
-    el('div.stat', {}, el('div.stat__val', { text: String(tage) }), el('div.stat__lab', { text: 'Felstage, 4 Wochen' }))
+    statTile(best90 || '—', 'bester, 90 Tage'),
+    statTile(ZIELGRAD, 'Zielgrad'),
+    statTile(abstand ? String(abstand.diff) : '—', 'Grade bis zum Ziel'),
+    statTile(String(tage), 'Felstage, 4 Wochen')
   ));
 
   root.appendChild(el('div.note', { text: ent.text, style: 'margin-top:12px' }));

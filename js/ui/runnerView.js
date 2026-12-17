@@ -34,15 +34,20 @@ export function renderRunner(root, ctx) {
       : null
   ));
 
-  // ---- Satzpunkte ----
-  const dots = el('div.setdots');
+  // ---- Satzfortschritt als Messbalken ----
+  const gauge = el('div.setgauge');
   for (let i = 0; i < gesamt; i++) {
-    const d = el('span.setdot', { text: String(i + 1) });
-    if (i < erledigt) d.classList.add('setdot--done');
-    else if (i === erledigt) d.classList.add('setdot--current');
-    dots.appendChild(d);
+    const seg = el('span.setgauge__seg');
+    if (i < erledigt) seg.classList.add('setgauge__seg--done');
+    else if (i === erledigt) seg.classList.add('setgauge__seg--current');
+    gauge.appendChild(seg);
   }
-  root.appendChild(el('div', { style: 'margin-top:16px' }, dots));
+  root.appendChild(gauge);
+  root.appendChild(el('p.setgauge__label', {
+    text: erledigt >= gesamt
+      ? `Alle ${gesamt} Sätze erfasst`
+      : `Satz ${erledigt + 1} von ${gesamt}`
+  }));
 
   // ---- Timer für die Belastung ----
   const timerRow = el('div.btnrow');
@@ -84,7 +89,7 @@ export function renderRunner(root, ctx) {
     const einheit = item.type === 'hold' ? 'Sekunden gehalten'
                   : item.type === 'interval' ? 'Durchgänge geschafft' : 'Wiederholungen geschafft';
 
-    const stepper = el('div.stepper', {},
+    const stepper = el('div.entry', {},
       el('button.stepper__btn', {
         type: 'button', 'aria-label': 'weniger',
         onclick: () => { wert = Math.max(0, wert - 1); anzeige.textContent = String(wert); }, text: '−'
@@ -94,7 +99,7 @@ export function renderRunner(root, ctx) {
         type: 'button', 'aria-label': 'mehr',
         onclick: () => { wert += 1; anzeige.textContent = String(wert); }, text: '+'
       }),
-      el('span.field__label', { text: einheit })
+      el('span.entry__unit', { text: einheit })
     );
 
     const ratingRow = el('div.ratings');
@@ -107,9 +112,8 @@ export function renderRunner(root, ctx) {
     }));
     buttons.forEach(b => ratingRow.appendChild(b));
 
-    root.appendChild(el('p.sectiontitle', { text: `Satz ${erledigt + 1} erfassen` }));
-    root.appendChild(el('div.field', {}, stepper));
-    root.appendChild(el('p.field__label', { text: 'Wie hat sich der Satz angefühlt?', style: 'margin-top:12px' }));
+    root.appendChild(stepper);
+    root.appendChild(el('p.field__label', { text: 'Wie hat sich der Satz angefühlt?' }));
     root.appendChild(ratingRow);
 
     root.appendChild(el('div.btnrow', {},
@@ -168,8 +172,9 @@ export function renderRunner(root, ctx) {
   // Speichern ist IMMER erreichbar, nicht erst auf der letzten Übung.
   // Wer vorzeitig aufhört, soll trotzdem behalten, was er geschafft hat.
   const saetze = workout.erfassteSaetze();
+  const satzOffenJetzt = zaehlbar && workout.setsDone() < gesamt;
   root.appendChild(el('div.btnrow', {},
-    el('button.btn.btn--primary.btn--wide', {
+    el('button.btn' + (satzOffenJetzt ? '' : '.btn--primary') + '.btn--wide', {
       type: 'button',
       text: saetze
         ? `Training speichern (${saetze} ${saetze === 1 ? 'Satz' : 'Sätze'})`
@@ -179,8 +184,7 @@ export function renderRunner(root, ctx) {
   ));
 
   root.appendChild(el('p.ex__meta', {
-    text: 'Dein Fortschritt wird nach jedem Satz automatisch gesichert. Speichern schließt die Einheit ab und passt die Vorgaben für das nächste Mal an.',
-    style: 'margin-top:8px'
+    text: 'Nach jedem Satz wird automatisch gesichert. Speichern schließt die Einheit ab und passt die Vorgaben fürs nächste Mal an.'
   }));
 
   root.appendChild(el('div.btnrow', {},

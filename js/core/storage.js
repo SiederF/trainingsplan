@@ -148,5 +148,8 @@ export function importAll(data) {
 }
 
 export function resetAll() {
-  ['settings', 'levels', 'log', 'completed', 'rehab', 'weights', 'boulders', 'activeWorkout', 'videos', 'musik'].forEach(remove);
+  ['settings', 'levels', 'log', 'completed', 'rehab', 'weights', 'boulders', 'activeWorkout', 'videos', 'musik',
+   // Zugangsdaten gehören nicht in Sicherung und Abgleich, beim
+   // Zurücksetzen müssen sie aber mit weg.
+   'spotifyClient', 'spotifyToken', 'spotifyPkce'].forEach(remove);
 }

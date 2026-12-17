@@ -5,6 +5,7 @@
 import { el, clear, DAY_LABEL, num, statTile, abschnitt } from './dom.js';
 import { icon } from './icons.js';
 import { balken, latte } from './gauges.js';
+import { einrichtung as spotifyEinrichtung } from './spotifyView.js';
 import { getExercise, GROUPS } from '../data/exercises.js';
 import { effectiveLevel, describeLevel, daysSince, weekAdvice } from '../core/progression.js';
 import { isPersistent } from '../core/storage.js';
@@ -226,6 +227,10 @@ export function renderSettings(root, ctx) {
       type: 'button', text: settings.sound ? 'Signaltöne an' : 'Signaltöne aus',
       onclick: () => onChange({ ...settings, sound: !settings.sound })
     }))));
+
+  /* ---- Spotify ---- */
+  root.appendChild(abschnitt('Spotify', icon('play', 17),
+    spotifyEinrichtung({ onChange: () => onChange({ ...settings }), onMeldung: ctx.onMeldung })));
 
   /* ---- Daten ---- */
   const fileInput = el('input', { type: 'file', accept: 'application/json', hidden: true });

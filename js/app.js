@@ -18,6 +18,7 @@ import { renderPlan, renderWeekChips, renderDayStrip } from './ui/planView.js';
 import { renderRunner, renderSummary } from './ui/runnerView.js';
 import { renderProgress, renderSettings } from './ui/progressView.js';
 import { renderHome } from './ui/homeView.js';
+import { rueckkehrPruefen } from './core/spotifyAuth.js';
 import { createTimerOverlay } from './ui/timerOverlay.js';
 import { renderSync } from './ui/syncView.js';
 import { renderReadiness } from './ui/readinessView.js';
@@ -28,7 +29,7 @@ import { aktuelleLast } from './core/metrics.js';
 import * as rehab from './core/rehab.js';
 
 /** Wird bei jeder Veröffentlichung hochgezählt, zusammen mit CACHE in sw.js. */
-export const APP_VERSION = '2.9.0';
+export const APP_VERSION = '3.0.0';
 
 /* Icons als SVG statt als Schriftzeichen: Zeichen wie ▤ oder ⚙ werden je
    nach Gerät unterschiedlich oder gar nicht dargestellt. */
@@ -306,6 +307,7 @@ function render() {
           store.saveRehab(rehab.beenden()); render();
         }
       },
+      onMeldung: meldung,
       onExport: exportData,
       onImport: importData,
       onReset: resetData
@@ -552,6 +554,14 @@ function init() {
   document.body.appendChild(overlay.root);
   buildNav();
   render();
+
+  // Kommt die App von der Spotify-Anmeldung zurück, steht der Code in
+  // der Adresszeile. Einlösen, Adresse aufräumen, neu zeichnen.
+  rueckkehrPruefen().then(e => {
+    if (!e) return;
+    meldung(e.text, !e.ok);
+    render();
+  }).catch(() => {});
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {

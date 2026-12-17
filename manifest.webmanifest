@@ -2,7 +2,7 @@
   "name": "Trainingsplan Bouldern",
   "short_name": "Training",
   "description": "14-Wochen-Trainingsplan mit Satzzaehlung, Timer und automatischer Anpassung.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

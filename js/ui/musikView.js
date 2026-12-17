@@ -13,6 +13,8 @@
 import { el, clear } from './dom.js';
 import { icon } from './icons.js';
 import { gespeichert, merken, entfernen, playerUrl, seitenUrl, hoehe, TYP_NAME } from '../core/musik.js';
+import { istVerbunden } from '../core/spotifyAuth.js';
+import { fernbedienung } from './spotifyView.js';
 
 /* Der laufende Player überlebt das Neuzeichnen der Ansicht.
    Achtung bei Änderungen: appendChild verschiebt einen Knoten, statt ihn
@@ -54,9 +56,40 @@ export function musikBlock({ kompakt = false, onChange } = {}) {
 
   function zeichne() {
     clear(wurzel);
+
+    // Ist Spotify verbunden, ist die Fernbedienung die bessere Anzeige:
+    // Sie zeigt den laufenden Titel und steuert die Spotify-App, statt
+    // einen zweiten Player im Browser aufzumachen.
+    if (istVerbunden()) {
+      wurzel.appendChild(fernbedienung({ kompakt }));
+      if (!kompakt) wurzel.appendChild(quellenZeile());
+      return;
+    }
+
     const quelle = gespeichert();
     if (quelle) kompakt ? eingeklappt(quelle) : offen(quelle);
     else kompakt ? hinweisKompakt() : eingabe();
+  }
+
+  function quellenZeile() {
+    const quelle = gespeichert();
+    return el('div.musik__foot', {},
+      quelle
+        ? el('a', { href: seitenUrl(quelle), target: '_blank', rel: 'noopener', text: 'In Spotify öffnen' })
+        : null,
+      el('button.ex__toggle', {
+        type: 'button', text: quelle ? 'Andere Musik' : 'Playlist hinterlegen',
+        onclick: () => { entfernen(); vergessen(); onChange?.(); zeichneEingabe(); }
+      })
+    );
+  }
+
+  // Nach "Andere Musik" bleibt die Verbindung bestehen, nur die Quelle
+  // wird neu gewählt — deshalb hier gezielt das Eingabefeld, nicht der
+  // allgemeine Neuaufbau, der sofort wieder die Fernbedienung zeigte.
+  function zeichneEingabe() {
+    clear(wurzel);
+    eingabe();
   }
 
   function offen(quelle) {

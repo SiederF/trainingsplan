@@ -924,5 +924,73 @@ section('26. Geräteangaben');
   ok('Geräteangaben bleiben kurz', lang.length === 0, lang.join(', '));
 }
 
+
+/* ---------- 27. Spotify-Anmeldung ---------- */
+import * as spAuth from './js/core/spotifyAuth.js';
+
+section('27. Spotify-Anmeldung');
+resetAll();
+
+// Browser-Umgebung, die spotifyAuth braucht
+globalThis.window = globalThis.window || { location: { href: 'https://beispiel.test/trainingsplan/?x=1#y' }, history: { replaceState() {} } };
+
+ok('Ohne Verbindung meldet die App das auch', spAuth.istVerbunden() === false);
+ok('Ohne Client-ID ist das Feld leer', spAuth.clientId() === '');
+
+spAuth.setzeClientId('  abc123  ');
+ok('Client-ID wird ohne Leerzeichen gespeichert', spAuth.clientId() === 'abc123');
+
+ok('Weiterleitungsadresse ohne Abfrage und Anker',
+   spAuth.redirectUri() === 'https://beispiel.test/trainingsplan/',
+   spAuth.redirectUri());
+
+{
+  const k = spAuth.redirectKandidaten();
+  ok('Zwei Weiterleitungsadressen: Ordner und Datei', k.length === 2, k.join(' '));
+  ok('Die erste endet auf einen Schrägstrich', k[0].endsWith('/'), k[0]);
+  ok('Die zweite nennt index.html genau einmal',
+     k[1].endsWith('/index.html') && k[1].split('index.html').length === 2, k[1]);
+}
+
+// Auch beim Aufruf mit Dateinamen darf nichts doppelt angehängt werden
+{
+  const vorher = globalThis.window.location.href;
+  globalThis.window.location.href = 'https://beispiel.test/trainingsplan/index.html';
+  const k = spAuth.redirectKandidaten();
+  ok('Aufruf mit Dateinamen ergibt dieselben zwei Adressen',
+     k[0] === 'https://beispiel.test/trainingsplan/'
+     && k[1] === 'https://beispiel.test/trainingsplan/index.html', k.join(' '));
+  globalThis.window.location.href = vorher;
+}
+
+ok('Nur die drei nötigen Rechte werden verlangt',
+   spAuth.SCOPES.split(' ').length === 3, spAuth.SCOPES);
+ok('Leserecht für den Wiedergabezustand ist dabei',
+   spAuth.SCOPES.includes('user-read-playback-state'));
+ok('Steuerrecht ist dabei', spAuth.SCOPES.includes('user-modify-playback-state'));
+// Alles, was weiter ginge als Steuern, bleibt draussen — die App soll
+// keine Playlists ändern und keine Bibliothek lesen duerfen.
+ok('Keine Schreibrechte auf Playlists', !spAuth.SCOPES.includes('playlist-modify'));
+ok('Kein Zugriff auf die Bibliothek', !spAuth.SCOPES.includes('user-library'));
+ok('Keine persönlichen Daten', !spAuth.SCOPES.includes('user-read-email')
+                             && !spAuth.SCOPES.includes('user-read-private'));
+
+// Zugangsdaten duerfen nicht in Sicherung und Geraeteabgleich wandern
+{
+  const sicherung = exportAll();
+  const schluessel = Object.keys(sicherung).join(' ');
+  ok('Client-ID ist nicht in der Sicherung', !schluessel.includes('spotifyClient'), schluessel);
+  ok('Token ist nicht in der Sicherung', !schluessel.includes('spotifyToken'), schluessel);
+  ok('Die Sicherung enthält keinen Spotify-Eintrag',
+     !JSON.stringify(sicherung).includes('abc123'));
+}
+
+spAuth.abmelden();
+ok('Abmelden hinterlässt keine Verbindung', spAuth.istVerbunden() === false);
+ok('Die Client-ID überlebt das Abmelden', spAuth.clientId() === 'abc123');
+
+resetAll();
+ok('Zurücksetzen räumt auch die Client-ID ab', spAuth.clientId() === '');
+
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

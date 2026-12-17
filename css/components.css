@@ -1096,3 +1096,56 @@ a.musikbtn { text-decoration: none; }
 .overlay__label { display: flex; flex-direction: column; gap: 3px; }
 .overlay__zeile1 { font-size: var(--fs-md); font-weight: var(--fw-semi); color: var(--c-text); }
 .overlay__zeile { font-size: var(--fs-sm); color: var(--c-text-muted); }
+
+/* ---------- Spotify-Fernbedienung ---------- */
+.sp {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3);
+  background: var(--c-inset); border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-sm);
+}
+.sp__text { min-width: 0; }
+.sp__titel {
+  font-size: var(--fs-base); font-weight: var(--fw-medium);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sp__unter {
+  margin-top: 2px; font-size: var(--fs-xs); color: var(--c-text-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sp__tasten { display: flex; align-items: center; gap: var(--sp-2); }
+.sp__taste {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--c-surface-2); border: 1px solid var(--c-line);
+  color: var(--c-text);
+}
+.sp__taste--gross {
+  width: 50px; height: 50px;
+  background: var(--c-accent); border-color: var(--c-accent); color: var(--c-accent-ink);
+}
+.sp__taste:active { transform: scale(.94); }
+/* Fortschritt des Titels: eine Haarlinie, kein zweites Messgerät. */
+.sp__balken {
+  grid-column: 1 / -1; height: 3px; border-radius: var(--r-pill);
+  background: var(--c-surface-2); overflow: hidden;
+}
+.sp__balken-fuell { height: 100%; background: var(--c-accent); transition: width 1s linear; }
+
+/* Im Training schmaler, damit der Kopf nicht aufquillt. */
+.sp--kompakt { padding: var(--sp-2) var(--sp-3); }
+.sp--kompakt .sp__taste { width: 36px; height: 36px; }
+.sp--kompakt .sp__taste--gross { width: 44px; height: 44px; }
+.sp--kompakt .sp__titel { font-size: var(--fs-sm); }
+
+/* Nummerierte Einrichtung. */
+.steps { margin: var(--sp-3) 0 0; padding-left: 1.3em; display: grid; gap: var(--sp-2); }
+.steps li { font-size: var(--fs-sm); color: var(--c-text-muted); line-height: 1.5; }
+.code {
+  display: block; margin-top: 2px; padding: var(--sp-2) var(--sp-3);
+  background: var(--c-inset); border: 1px solid var(--c-line);
+  border-radius: var(--r-sm); font-family: var(--font-num);
+  font-size: var(--fs-xs); color: var(--c-accent);
+  word-break: break-all; user-select: all;
+}

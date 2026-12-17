@@ -19,6 +19,14 @@ const PFADE = {
   plus:     '<path d="M12 6v12M6 12h12"/>',
   pfeil:    '<path d="m9 5 7 7-7 7"/>',
   play:     '<path d="M8 5.5v13l11-6.5Z"/>',
+  // 'pause' ist bereits die Uhr für die Satzpause; die zwei Balken
+  // der Abspielsteuerung brauchen deshalb einen eigenen Namen.
+  pausetaste: '<path d="M9 5.5v13M15 5.5v13"/>',
+  // Beim Rücksprung steht der Strich links und das Dreieck zeigt nach
+  // links; beim Vorsprung genau andersherum. Vertauscht man eines von
+  // beidem, zeigen die Tasten in die falsche Richtung.
+  vortitel:   '<path d="M6 6v12"/><path d="M18 6.5v11L9 12Z"/>',
+  nachtitel:  '<path d="M18 6v12"/><path d="M6 6.5v11L15 12Z"/>',
   zurueck:  '<path d="M3.5 12a8.5 8.5 0 1 1 2.6 6.1"/><path d="M3.5 7.5v5h5"/>',
   kalender: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   kurve:    '<path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 3.5-4.5L14 13l5-6.5"/>',
@@ -46,7 +54,10 @@ export function icon(name, groesse = 18) {
   svg.classList.add('icon');
   svg.innerHTML = pfad;
   // Das Dreieck des Abspielknopfes ist eine Fläche, keine Linie.
+  // Dreiecke sind Flächen, keine Linien. Bei den Sprungtasten ist es
+  // das zweite Element — der senkrechte Strich davor bleibt eine Linie.
   if (name === 'play' || name === 'fels') svg.querySelector('path').setAttribute('fill', 'currentColor');
+  if (name === 'vortitel' || name === 'nachtitel') svg.querySelectorAll('path')[1].setAttribute('fill', 'currentColor');
   return svg;
 }
 

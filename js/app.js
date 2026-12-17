@@ -29,7 +29,7 @@ import { aktuelleLast } from './core/metrics.js';
 import * as rehab from './core/rehab.js';
 
 /** Wird bei jeder Veröffentlichung hochgezählt, zusammen mit CACHE in sw.js. */
-export const APP_VERSION = '3.2.0';
+export const APP_VERSION = '3.2.1';
 
 /* Icons als SVG statt als Schriftzeichen: Zeichen wie ▤ oder ⚙ werden je
    nach Gerät unterschiedlich oder gar nicht dargestellt. */
@@ -317,8 +317,12 @@ function render() {
     if (vslot) {
       vslot.appendChild(el('p.ex__meta', { text: 'Version ' + APP_VERSION }));
       vslot.appendChild(el('div.btnrow', {},
-        el('button.btn.btn--sm', { type: 'button', text: 'Nach Update suchen', onclick: nachUpdateSuchen })
+        el('button.btn.btn--sm', { type: 'button', text: 'Nach Update suchen', onclick: nachUpdateSuchen }),
+        el('button.btn.btn--sm.btn--ghost', { type: 'button', text: 'Neu laden erzwingen', onclick: hartNeuladen })
       ));
+      vslot.appendChild(el('p.hint', {
+        text: 'Erzwingen wirft den Zwischenspeicher weg und holt alles neu. Deine Trainingsdaten bleiben; sie liegen getrennt davon.'
+      }));
     }
 
     const slot = document.getElementById('sync-slot');
@@ -495,6 +499,36 @@ async function nachUpdateSuchen() {
   } catch {
     meldung('Suche fehlgeschlagen. Bist du online?', true);
   }
+}
+
+/**
+ * Notausgang, wenn ein Service Worker hängenbleibt.
+ *
+ * Ein alter Service Worker kann eine Fassung endlos weiterliefern: Er
+ * beantwortet jede Anfrage aus seinem Zwischenspeicher, und schlägt das
+ * Nachladen der neuen Fassung einmal fehl, versucht er es von sich aus
+ * nicht beliebig oft. Dann hilft nur, ihn abzumelden und die
+ * Zwischenspeicher zu leeren.
+ *
+ * Die Trainingsdaten sind davon nicht betroffen — die liegen im lokalen
+ * Speicher, nicht im Cache des Service Workers.
+ */
+async function hartNeuladen() {
+  meldung('Zwischenspeicher wird geleert …');
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    if (window.caches) {
+      const namen = await caches.keys();
+      await Promise.all(namen.map(n => caches.delete(n)));
+    }
+  } catch { /* auch halb geglückt ist besser als gar nicht */ }
+  // Mit Zeitstempel, damit auch der Browser-Cache umgangen wird.
+  const u = new URL(window.location.href);
+  u.search = '?neu=' + Date.now();
+  window.location.replace(u.href);
 }
 
 /* ---------------- Aufbau ---------------- */

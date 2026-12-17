@@ -173,7 +173,22 @@ export async function token() {
   if (t.access && Date.now() < t.laeuftAb - 60000) return t.access;
   if (!t.refresh) return null;
 
-  await tausche({ grant_type: 'refresh_token', refresh_token: t.refresh });
+  try {
+    await tausche({ grant_type: 'refresh_token', refresh_token: t.refresh });
+  } catch (e) {
+    // Der Auffrischungs-Token hat eine begrenzte Lebensdauer — Spotify
+    // nennt sie in den App-Einstellungen, derzeit 180 Tage. Läuft er ab
+    // oder wird der Zugriff im Konto entzogen, antwortet Spotify mit
+    // invalid_grant. Dann ist die Verbindung endgültig hin: Die toten
+    // Daten werden verworfen, damit die Einstellungen wieder den
+    // Verbinden-Knopf zeigen, statt bei jedem Takt denselben Fehler zu
+    // melden.
+    if (/invalid_grant|revoked/i.test(e.message)) {
+      abmelden();
+      throw new Error('Die Verbindung zu Spotify ist abgelaufen. Unter Mehr neu verbinden.');
+    }
+    throw e;
+  }
   return read(K_TOKEN, null)?.access || null;
 }
 

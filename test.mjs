@@ -985,6 +985,28 @@ ok('Keine persönlichen Daten', !spAuth.SCOPES.includes('user-read-email')
      !JSON.stringify(sicherung).includes('abc123'));
 }
 
+// Abgelaufener Auffrischungs-Token: Spotify begrenzt dessen Lebensdauer
+// (laut App-Einstellungen 180 Tage). Danach muss die App die toten Daten
+// wegwerfen statt endlos denselben Fehler zu melden.
+{
+  const echtesFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    ok: false, status: 400,
+    json: async () => ({ error: 'invalid_grant', error_description: 'Refresh token revoked' })
+  });
+  // Abgelaufenes Zugriffs-Token erzwingt das Auffrischen
+  const { write } = await import('./js/core/storage.js');
+  write('spotifyToken', { access: 'alt', refresh: 'tot', laeuftAb: Date.now() - 1000 });
+  ok('Vor dem Versuch gilt die Verbindung als bestehend', spAuth.istVerbunden() === true);
+
+  let meldung = '';
+  try { await spAuth.token(); } catch (e) { meldung = e.message; }
+  ok('Abgelaufene Verbindung meldet sich in Klartext',
+     /abgelaufen/i.test(meldung), meldung);
+  ok('Tote Zugangsdaten werden verworfen', spAuth.istVerbunden() === false);
+  globalThis.fetch = echtesFetch;
+}
+
 spAuth.abmelden();
 ok('Abmelden hinterlässt keine Verbindung', spAuth.istVerbunden() === false);
 ok('Die Client-ID überlebt das Abmelden', spAuth.clientId() === 'abc123');

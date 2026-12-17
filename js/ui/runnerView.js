@@ -11,6 +11,52 @@ import { RATINGS } from '../core/progression.js';
 import { zielwert } from '../core/workout.js';
 import { hinweis as scheibenHinweis } from '../core/plates.js';
 import { videoBlock } from './videoView.js';
+import { icon } from './icons.js';
+
+/**
+ * Rundes Stellrad: grosse Zahl, Fortschrittsring, zwei Daumentasten.
+ * @param {object} o start, ziel, einheit, onChange
+ */
+function dial({ start, ziel, einheit, onChange }) {
+  let wert = start;
+  const UMFANG = 2 * Math.PI * 46;   // r = 46 im 110er-Feld
+
+  const ziffern = el('div.counter__digits', { text: String(wert) });
+  const bogen = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  ring.setAttribute('viewBox', '0 0 110 110');
+  ring.setAttribute('aria-hidden', 'true');
+  ring.classList.add('counter__ring');
+  const spur = bogen.cloneNode();
+  [['counter__track', spur], ['counter__fill', bogen]].forEach(([k, n]) => {
+    n.setAttribute('cx', '55'); n.setAttribute('cy', '55'); n.setAttribute('r', '46');
+    n.classList.add(k); ring.appendChild(n);
+  });
+  bogen.setAttribute('stroke-dasharray', String(UMFANG));
+
+  const minus = el('button.counter__btn', { type: 'button', 'aria-label': 'weniger' }, icon('minus', 22));
+  const plus  = el('button.counter__btn', { type: 'button', 'aria-label': 'mehr' }, icon('plus', 22));
+
+  const zeichne = () => {
+    ziffern.textContent = String(wert);
+    const anteil = ziel > 0 ? Math.min(wert / ziel, 1) : (wert > 0 ? 1 : 0);
+    bogen.setAttribute('stroke-dashoffset', String(UMFANG * (1 - anteil)));
+    bogen.classList.toggle('counter__fill--ueber', ziel > 0 && wert > ziel);
+    minus.disabled = wert <= 0;
+  };
+
+  const setze = d => { wert = Math.max(0, wert + d); zeichne(); onChange(wert); };
+  minus.addEventListener('click', () => setze(-1));
+  plus.addEventListener('click', () => setze(1));
+  zeichne();
+
+  return el('div.counter', {},
+    minus,
+    el('div.counter__face', {}, ring,
+      el('div.counter__inner', {}, ziffern, el('div.counter__label', { text: einheit }))),
+    plus
+  );
+}
 
 export function renderRunner(root, ctx) {
   const { workout, onTimer, onFinish, onAbort, wakeText } = ctx;
@@ -90,21 +136,22 @@ export function renderRunner(root, ctx) {
     let wert = ziel;
     let bewertung = 'ok';
 
-    const anzeige = el('span.stepper__val', { text: String(wert) });
     const einheit = item.type === 'hold' ? 'Sekunden gehalten'
                   : item.type === 'interval' ? 'Durchgänge geschafft' : 'Wiederholungen geschafft';
 
-    const stepper = el('div.entry', {},
-      el('button.stepper__btn', {
-        type: 'button', 'aria-label': 'weniger',
-        onclick: () => { wert = Math.max(0, wert - 1); anzeige.textContent = String(wert); }, text: '−'
-      }),
-      el('div.entry__window', {}, anzeige, el('span.entry__unit', { text: einheit })),
-      el('button.stepper__btn', {
-        type: 'button', 'aria-label': 'mehr',
-        onclick: () => { wert += 1; anzeige.textContent = String(wert); }, text: '+'
-      })
-    );
+    // Stellrad statt Zahlenfeld.
+    //
+    // Am Brett liegt das Handy zwei Meter weiter auf der Bank, die Finger
+    // sind voll Magnesia. Zwei runde Tasten in Daumengrösse und eine
+    // Zahl, die man aus der Entfernung liest, treffen besser als ein
+    // Eingabefeld. Der Ring zeigt nebenher, wie der Satz zur Vorgabe
+    // steht: voll bei Soll, darüber hinaus wechselt er die Farbe.
+    const stepper = dial({
+      start: wert,
+      ziel,
+      einheit,
+      onChange: v => { wert = v; }
+    });
 
     const ratingRow = el('div.ratings');
     const buttons = RATINGS.map(r => el('button.rating', {

@@ -9,6 +9,7 @@ import { applyLevel, effectiveLevel, describeLevel } from '../core/progression.j
 import { boulderDaysWarning, anordnungsHinweis } from '../core/schedule.js';
 import { hinweis as scheibenHinweis } from '../core/plates.js';
 import { videoBlock } from './videoView.js';
+import { icon, iconFact } from './icons.js';
 
 function exerciseRow(item, i, levels, stange = 8) {
   const ex = getExercise(item.ex);
@@ -29,7 +30,7 @@ function exerciseRow(item, i, levels, stange = 8) {
   // Nur die Langhantel braucht eine Scheibenangabe; Weste und Kurzhanteln nicht.
   const scheiben = item.ex.startsWith('sz_') && shown.load
     ? scheibenHinweis(shown.load, stange) : null;
-  const meta = [formatRest(item.rest), item.note].filter(Boolean).join(' · ');
+  const meta = item.note || '';
 
   // Der Kennstreifen sagt im Vorbeiscrollen, worum es geht: Finger,
   // Zug, Druck, Rumpf. Schneller erfassbar als der Übungsname.
@@ -38,25 +39,36 @@ function exerciseRow(item, i, levels, stange = 8) {
                    core: 'core', climb: 'climb', mobility: '' }[ex.group];
   if (gruppe) rail.classList.add('ex__rail--' + gruppe);
 
-  return el('li.ex', {},
-    rail,
-    el('div.ex__num', { text: String(i + 1) }),
-    el('div', {},
-      el('p.ex__name', { text: ex.name }),
-      el('p.ex__presc', { text: formatPrescription(shown) }),
-      scheiben ? el('p.ex__meta', { text: 'Scheiben: ' + scheiben }) : null,
-      meta ? el('p.ex__meta', { text: meta }) : null,
-      hinweis ? el('p.ex__meta', {},
-        el('span', { class: 'badge ' + (lvl > 0 ? 'badge--up' : 'badge--down'), text: hinweis })) : null,
-      el('button.ex__toggle', {
-        type: 'button',
-        onclick: e => { info.hidden = !info.hidden; e.currentTarget.textContent = info.hidden ? 'Erklärung' : 'Schließen'; },
-        text: 'Erklärung'
-      }),
-      info
-    )
+  // Eine Zeile statt eines Stapels: Name links, Vorgabe rechts auf
+  // derselben Grundlinie. Vorher brauchte jede Übung vier gestapelte
+  // Zeilen plus Knopf — vier Übungen füllten zwei Bildschirme. Die
+  // ganze Zeile öffnet die Erklärung, der Knopf darunter entfällt.
+  const nebensache = [scheiben ? 'Scheiben: ' + scheiben : null, meta].filter(Boolean).join(' · ');
+
+  const chevron = el('span.ex__chev', { 'aria-hidden': 'true' });
+  const kopf = el('button.ex__head', {
+    type: 'button', 'aria-expanded': 'false',
+    onclick: e => {
+      info.hidden = !info.hidden;
+      e.currentTarget.setAttribute('aria-expanded', String(!info.hidden));
+      e.currentTarget.classList.toggle('ex__head--offen', !info.hidden);
+    }
+  },
+    el('span.ex__name', { text: ex.name }),
+    chevron
   );
-}
+
+  // Werte unter den Namen: Die Vorgabe als Pille neben den Namen zu
+  // setzen drängte lange Übungsnamen auf zwei Zeilen. Unten steht sie
+  // in voller Breite und bleibt die auffälligste Angabe der Zeile.
+  const werte = el('div.ex__sub', {},
+    el('span.ex__presc', { text: formatPrescription(shown) }),
+    item.rest ? iconFact('pause', formatRest(item.rest).replace('Pause ', '')) : null,
+    nebensache ? el('span', { text: nebensache }) : null,
+    hinweis ? el('span', { class: 'badge ' + (lvl > 0 ? 'badge--up' : 'badge--down'), text: hinweis }) : null
+  );
+
+  return el('li.ex', {}, rail, kopf, werte, info);}
 
 export function renderPlan(root, ctx) {
   const { week, layout, dayIndex, levels, settings, completed, onStart } = ctx;
@@ -69,27 +81,27 @@ export function renderPlan(root, ctx) {
     const saetze = session.items.reduce((n, it) => n + (it.sets || 1), 0);
     const erledigtSchon = Boolean(completed[week.n + '.' + session.id]);
 
-    const platte = el('div.panel', {},
+    // Sinnbild statt Wort: Dauer, Übungen, Sätze sind auf einen Blick
+    // unterscheidbar, ohne dass man die Zeile liest.
+    const platte = el('div.panel' + (session.kind === 'climb' ? '.panel--climb' : '')
+                                  + (erledigtSchon ? '.panel--done' : ''), {},
       el('div.panel__head', {},
-        el('div', {},
-          el('div.panel__kicker', { text: `Woche ${week.n} · ${DAY_LABEL[dayIndex]}` }),
-          el('h2.panel__title', { text: session.title })
-        )
+        el('div.panel__kicker', { text: `Woche ${week.n} · ${DAY_LABEL[dayIndex]}` }),
+        el('h2.panel__title', { text: session.title })
       ),
-      el('div.panel__rule'),
       el('div.panel__facts', {},
-        el('span', {}, el('b', { text: session.duration.replace(' min', '') }), ' min'),
-        el('span', {}, el('b', { text: String(uebungen) }), uebungen === 1 ? ' Übung' : ' Übungen'),
+        iconFact('uhr', session.duration.replace(' min', ''), 'min'),
+        iconFact('hantel', String(uebungen), uebungen === 1 ? 'Übung' : 'Übungen'),
         session.items.some(it => it.type !== 'free')
-          ? el('span', {}, el('b', { text: String(saetze) }), saetze === 1 ? ' Satz' : ' Sätze')
+          ? iconFact('stapel', String(saetze), saetze === 1 ? 'Satz' : 'Sätze')
           : null,
-        erledigtSchon ? el('span', { text: 'abgeschlossen' }) : null
+        erledigtSchon ? iconFact('haken', 'fertig') : null
       ),
       el('div.btnrow', {},
         el('button.btn.btn--primary.btn--wide', {
-          type: 'button', onclick: () => onStart(session),
-          text: erledigtSchon ? 'Einheit wiederholen' : 'Einheit starten'
-        })
+          type: 'button', onclick: () => onStart(session)
+        }, icon(erledigtSchon ? 'zurueck' : 'play', 19),
+           erledigtSchon ? 'Einheit wiederholen' : 'Einheit starten')
       )
     );
     root.appendChild(platte);

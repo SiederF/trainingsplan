@@ -27,7 +27,7 @@ import { aktuelleLast } from './core/metrics.js';
 import * as rehab from './core/rehab.js';
 
 /** Wird bei jeder Veröffentlichung hochgezählt, zusammen mit CACHE in sw.js. */
-export const APP_VERSION = '2.1.0';
+export const APP_VERSION = '2.2.0';
 
 /* Icons als SVG statt als Schriftzeichen: Zeichen wie ▤ oder ⚙ werden je
    nach Gerät unterschiedlich oder gar nicht dargestellt. */

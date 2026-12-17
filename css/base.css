@@ -58,7 +58,7 @@ ul, ol { padding: 0; list-style: none; }
 /* Mono nur für abgelesene Werte — Timerstand, erfasste Zahl, Kennzahl,
    Wochennummer. Auf ganzen Vorgabe-Zeilen wirkte sie wie Schreibmaschine,
    deshalb tragen die nur Tabellenziffern, damit Spalten trotzdem stehen. */
-.num, .dial__digits, .stepper__val, .chip {
+.num, .dial__digits, .counter__digits, .stepper__val, .chip {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.015em;

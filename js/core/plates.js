@@ -80,3 +80,75 @@ export function hinweis(ziel, stange = 8) {
     : '';
   return b.text + abw;
 }
+
+/* ==========================================================================
+   Kurzhanteln
+
+   Dieselben Scheiben passen auf die Kurzhanteln. Die Rechnung ist aber
+   eine andere, und zwar aus einem Grund, den man leicht übersieht:
+
+   Eine Langhantel hat zwei Enden, ein Kurzhantelpaar hat vier. Wer zwei
+   gleich schwere Kurzhanteln will, braucht jede Scheibengrösse also in
+   Vierergruppen — bei sechs Zweieinhalbern bleiben zwei liegen, weil
+   sich fünf nicht auf vier Enden verteilen lassen. Eine einzelne
+   Kurzhantel dagegen darf den ganzen Vorrat haben.
+
+   Daher kommt der Unterschied: als Paar etwa 18,5 kg Scheiben je Hantel,
+   einzeln gut das Doppelte.
+   ========================================================================== */
+
+/**
+ * Scheiben je Hantelende.
+ * @param {number} ziel Gesamtlast je Hantel in kg, Griff eingerechnet
+ * @param {number} griff Eigengewicht einer Kurzhantelstange
+ * @param {boolean} paar true, wenn zwei gleich beladene Hanteln nötig sind
+ */
+export function belegungKurzhantel(ziel, griff = 2, paar = true) {
+  if (!ziel || ziel < griff) return null;
+
+  // Enden, die gleich bestückt werden müssen: zwei je Hantel.
+  const enden = paar ? 4 : 2;
+  const jeEnde = (ziel - griff) / 2;
+
+  const gewaehlt = [];
+  let uebrig = jeEnde;
+
+  VORRAT.forEach(p => {
+    const proEnde = Math.floor(p.anzahl / enden);
+    const n = Math.min(proEnde, Math.floor((uebrig + 1e-9) / p.kg));
+    if (n > 0) {
+      gewaehlt.push({ kg: p.kg, anzahl: n });
+      uebrig = Math.round((uebrig - n * p.kg) * 100) / 100;
+    }
+  });
+
+  const ende = gewaehlt.reduce((s, g) => s + g.kg * g.anzahl, 0);
+  const erreicht = Math.round((griff + ende * 2) * 100) / 100;
+
+  return {
+    erreicht,
+    abweichung: Math.round((erreicht - ziel) * 100) / 100,
+    proEnde: gewaehlt,
+    verbraucht: gewaehlt.reduce((s, g) => s + g.kg * g.anzahl * enden, 0),
+    text: gewaehlt.length
+      ? gewaehlt.map(g => `${g.anzahl}×${String(g.kg).replace('.', ',')}`).join(' + ') + ' je Ende'
+      : 'nur der Griff'
+  };
+}
+
+/** Grösste Last je Hantel, die der Vorrat hergibt. */
+export function maxKurzhantel(griff = 2, paar = true) {
+  const enden = paar ? 4 : 2;
+  const jeEnde = VORRAT.reduce((s, p) => s + p.kg * Math.floor(p.anzahl / enden), 0);
+  return Math.round((griff + jeEnde * 2) * 100) / 100;
+}
+
+/** Kurzer Hinweis für die Oberfläche. */
+export function hinweisKurzhantel(ziel, griff = 2, paar = true) {
+  const b = belegungKurzhantel(ziel, griff, paar);
+  if (!b) return null;
+  const abw = b.abweichung !== 0
+    ? ` — ergibt ${String(b.erreicht).replace('.', ',')} kg statt ${String(ziel).replace('.', ',')}`
+    : '';
+  return b.text + abw + (paar ? ' (beide Hanteln gleich)' : '');
+}

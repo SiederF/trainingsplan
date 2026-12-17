@@ -9,7 +9,7 @@ import { el, clear, formatPrescription, num } from './dom.js';
 import { getExercise } from '../data/exercises.js';
 import { RATINGS } from '../core/progression.js';
 import { zielwert } from '../core/workout.js';
-import { hinweis as scheibenHinweis } from '../core/plates.js';
+import { hinweis as scheibenHinweis, hinweisKurzhantel } from '../core/plates.js';
 import { videoBlock } from './videoView.js';
 import { musikBlock } from './musikView.js';
 import { icon } from './icons.js';
@@ -103,8 +103,10 @@ export function renderRunner(root, ctx) {
     gauge.appendChild(seg);
   }
 
-  const scheiben = item.ex.startsWith('sz_') && item.load
-    ? scheibenHinweis(item.load, ctx.stangengewicht || 8) : null;
+  const scheiben = !item.load ? null
+    : item.ex.startsWith('sz_') ? scheibenHinweis(item.load, ctx.stangengewicht || 8)
+    : ex.paar !== undefined ? hinweisKurzhantel(item.load, ctx.kurzhantelgewicht || 2, ex.paar)
+    : null;
 
   root.appendChild(el('div.readout.setpanel', {},
     el('div.setpanel__row', {},
@@ -219,8 +221,15 @@ export function renderRunner(root, ctx) {
           const zeilen = ['Als Nächstes: ' + nx.name];
           if (nx.geraet) zeilen.push(nx.geraet);
           zeilen.push(formatPrescription(naechste));
-          if (naechste.ex.startsWith('sz_') && naechste.load) {
-            zeilen.push('Scheiben: ' + scheibenHinweis(naechste.load, ctx.stangengewicht || 8));
+          // Scheibenangabe auch beim Wechsel auf eine Kurzhantelübung:
+          // Die Scheiben sind dieselben, nur die Verteilung ist anders.
+          if (naechste.load) {
+            const h = naechste.ex.startsWith('sz_')
+              ? scheibenHinweis(naechste.load, ctx.stangengewicht || 8)
+              : (nx.paar !== undefined
+                  ? hinweisKurzhantel(naechste.load, ctx.kurzhantelgewicht || 2, nx.paar)
+                  : null);
+            if (h) zeilen.push('Scheiben: ' + h);
           }
           onTimer({ mode: 'countdown', seconds: item.rest, label: zeilen.join('\n'), isRest: true });
         }

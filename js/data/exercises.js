@@ -47,7 +47,7 @@ export const EXERCISES = {
     link: yt('strict pull up form')
   },
   row_db: {
-    name: 'Einarmiges Rudern (Kurzhantel)', group: 'pull', geraet: 'Kurzhantel',
+    name: 'Einarmiges Rudern (Kurzhantel)', group: 'pull', geraet: 'Kurzhantel', paar: false,
     progress: { mode: 'reps', step: 1, min: 8, max: 20 },
     desc: 'Knie und Hand abgestützt, Rücken flach. Hantel zur Hüfte ziehen, Schulterblatt zur Wirbelsäule, drei Sekunden ablassen. Gegengewicht zur vielen vertikalen Zugarbeit.',
     link: yt('single arm dumbbell row form')
@@ -71,13 +71,13 @@ export const EXERCISES = {
     link: yt('frenchies climbing pull up exercise')
   },
   hammer_curl: {
-    name: 'Hammer Curls (10 kg)', group: 'pull', geraet: 'Kurzhanteln',
+    name: 'Hammer Curls (10 kg)', group: 'pull', geraet: 'Kurzhanteln', paar: true,
     progress: { mode: 'reps', step: 1, min: 8, max: 20 },
     desc: 'Neutraler Griff, Daumen oben, vier Sekunden ablassen. Da 10 kg nahe deinem Maximum sind, läuft die Progression über Wiederholungen und Absenkgeschwindigkeit, nicht über Last.',
     link: yt('hammer curl form technique')
   },
   db_curl: {
-    name: 'Bizeps-Curls (supiniert)', group: 'pull', geraet: 'Kurzhanteln',
+    name: 'Bizeps-Curls (supiniert)', group: 'pull', geraet: 'Kurzhanteln', paar: true,
     progress: { mode: 'reps', step: 1, min: 8, max: 20 },
     desc: 'Handflächen nach oben, Ellbogen am Körper fixiert, kein Schwung aus der Hüfte, vier Sekunden ablassen.',
     link: yt('dumbbell biceps curl strict form')
@@ -115,19 +115,21 @@ export const EXERCISES = {
     link: yt('archer push up tutorial')
   },
   db_press: {
-    name: 'Kurzhantel-Schulterdrücken', group: 'push', geraet: 'Kurzhanteln',
+    name: 'Kurzhantel-Schulterdrücken', group: 'push', geraet: 'Kurzhanteln', paar: true,
     progress: { mode: 'reps', step: 1, min: 8, max: 20 },
     desc: 'Sitzend oder stehend, drei Sekunden exzentrisch ablassen. Die langsame Absenkphase holt aus leichten Hanteln den Wachstumsreiz heraus.',
     link: yt('dumbbell shoulder press form')
   },
   db_fly: {
-    name: 'Kurzhantel-Fliegende am Boden', group: 'push', geraet: 'Kurzhanteln',
-    progress: { mode: 'load', step: 1, min: 6, max: 20 },
+    name: 'Kurzhantel-Fliegende am Boden', group: 'push', geraet: 'Kurzhanteln', paar: true,
+    // 20,5 kg je Hantel ist, was der Scheibenvorrat als Paar hergibt:
+    // vier Enden wollen jede Grösse in Vierergruppen.
+    progress: { mode: 'load', step: 1, min: 6, max: 20.5 },
     desc: 'Rückenlage, Arme leicht gebeugt weit öffnen bis die Oberarme den Boden berühren, dann zusammenführen. Der Boden begrenzt die Dehnung und schützt die Schulter. Lastangabe pro Hand, inklusive Kurzhantelstange — da die Scheiben auch hier passen, steigert diese Übung jetzt über Gewicht statt über Wiederholungen.',
     link: yt('floor dumbbell fly')
   },
   tri_ext: {
-    name: 'Trizeps-Überkopfdrücken', group: 'push', geraet: 'Kurzhantel',
+    name: 'Trizeps-Überkopfdrücken', group: 'push', geraet: 'Kurzhantel', paar: false,
     progress: { mode: 'reps', step: 1, min: 8, max: 20 },
     desc: 'Eine Kurzhantel beidhändig hinter den Kopf senken, Ellbogen eng und nach oben zeigend. Trifft den langen Trizepskopf in gedehnter Position.',
     link: yt('overhead dumbbell triceps extension form')
@@ -145,7 +147,7 @@ export const EXERCISES = {
     link: yt('band external rotation rotator cuff')
   },
   wrist_curl: {
-    name: 'Handgelenk- und Reverse Curls', group: 'prehab', geraet: 'Kurzhantel',
+    name: 'Handgelenk- und Reverse Curls', group: 'prehab', geraet: 'Kurzhantel', paar: false,
     progress: { mode: 'reps', step: 2, min: 10, max: 30 },
     desc: 'Unterarm auf dem Oberschenkel, erst Handfläche nach oben, dann im Reverse-Griff. Die Reverse-Variante ist die wichtigere: Streckerseite, beste Vorbeugung gegen Tennisellbogen.',
     link: yt('wrist curl reverse curl forearm')

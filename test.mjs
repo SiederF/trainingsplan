@@ -1019,5 +1019,88 @@ ok('Die Client-ID überlebt das Abmelden', spAuth.clientId() === 'abc123');
 resetAll();
 ok('Zurücksetzen stellt die Werks-Client-ID wieder her', spAuth.clientId() === WERK);
 
+
+/* ---------- 28. Kurzhanteln am gemeinsamen Scheibensatz ---------- */
+import { belegungKurzhantel, maxKurzhantel, hinweisKurzhantel,
+         SCHEIBEN_GESAMT as GESAMT } from './js/core/plates.js';
+
+section('28. Kurzhanteln am gemeinsamen Scheibensatz');
+
+{
+  const GRIFF = 2;
+
+  // Ein Paar hat vier Enden, eine einzelne Hantel zwei. Jede Groesse
+  // muss sich auf alle Enden gleich verteilen lassen.
+  const paar = maxKurzhantel(GRIFF, true);
+  const einzeln = maxKurzhantel(GRIFF, false);
+  ok('Einzeln geht mehr als im Paar', einzeln > paar, `${einzeln} vs ${paar}`);
+  ok('Einzelne Hantel schöpft den Vorrat aus',
+     einzeln === Math.round((GRIFF + GESAMT) * 100) / 100, einzeln);
+  ok('Als Paar bleiben Scheiben liegen', paar < GRIFF + GESAMT / 2 + 1, paar);
+
+  // Keine Belegung darf mehr Scheiben verlangen, als es gibt
+  for (const ziel of [5, 8, 12, 16, 20, 20.5, 30, 44]) {
+    for (const istPaar of [true, false]) {
+      const b = belegungKurzhantel(ziel, GRIFF, istPaar);
+      if (!b) continue;
+      ok(`${ziel} kg ${istPaar ? 'Paar' : 'einzeln'}: Vorrat reicht`,
+         b.verbraucht <= GESAMT + 1e-9, `${b.verbraucht} von ${GESAMT}`);
+      ok(`${ziel} kg ${istPaar ? 'Paar' : 'einzeln'}: wird nie überschritten`,
+         b.erreicht <= ziel + 1e-9, `${b.erreicht} > ${ziel}`);
+    }
+  }
+
+  // Jede Groesse nur so oft, wie sie sich auf die Enden verteilen laesst
+  {
+    const b = belegungKurzhantel(44, GRIFF, false);
+    const zuviel = b.proEnde.filter(g => {
+      const vorhanden = VORRAT.find(v => v.kg === g.kg).anzahl;
+      return g.anzahl * 2 > vorhanden;
+    });
+    ok('Einzelhantel nutzt keine Scheibe doppelt', zuviel.length === 0);
+
+    const p4 = belegungKurzhantel(20.5, GRIFF, true);
+    const zuviel4 = p4.proEnde.filter(g => {
+      const vorhanden = VORRAT.find(v => v.kg === g.kg).anzahl;
+      return g.anzahl * 4 > vorhanden;
+    });
+    ok('Paar nutzt keine Scheibe doppelt', zuviel4.length === 0);
+  }
+
+  ok('Unter dem Griffgewicht gibt es keine Belegung',
+     belegungKurzhantel(1, GRIFF, true) === null);
+  ok('Der Hinweis nennt die Enden, nicht die Seiten',
+     hinweisKurzhantel(12, GRIFF, true).includes('je Ende'));
+  ok('Der Hinweis sagt beim Paar, dass beide gleich sind',
+     hinweisKurzhantel(12, GRIFF, true).includes('beide'));
+  ok('Einzeln steht dieser Zusatz nicht',
+     !hinweisKurzhantel(12, GRIFF, false).includes('beide'));
+
+  // Schwereres Griffgewicht verschiebt alles mit
+  ok('Schwererer Griff hebt die Höchstlast',
+     maxKurzhantel(3, true) === maxKurzhantel(2, true) + 1);
+}
+
+// Jede Kurzhantelübung muss sagen, ob sie paarweise gebraucht wird,
+// sonst kann die App die Scheiben nicht richtig aufteilen.
+{
+  const kurz = Object.entries(EXERCISES)
+    .filter(([, e]) => e && e.geraet && /Kurzhantel/.test(e.geraet));
+  ok('Es gibt Kurzhantelübungen', kurz.length > 0, kurz.length);
+  const ohne = kurz.filter(([, e]) => typeof e.paar !== 'boolean').map(([id]) => id);
+  ok('Jede nennt, ob Paar oder einzeln', ohne.length === 0, ohne.join(', '));
+
+  const mehrzahl = kurz.filter(([, e]) => e.geraet.endsWith('Kurzhanteln'));
+  ok('Die Mehrzahl im Gerätenamen bedeutet auch ein Paar',
+     mehrzahl.every(([, e]) => e.paar === true),
+     mehrzahl.filter(([, e]) => !e.paar).map(([id]) => id).join(', '));
+
+  // Lastgrenzen duerfen nicht ueber dem liegen, was der Vorrat hergibt
+  const zuHoch = kurz.filter(([, e]) =>
+    e.progress?.mode === 'load' && e.progress.max > maxKurzhantel(2, e.paar));
+  ok('Keine Vorgabe über dem, was die Scheiben hergeben',
+     zuHoch.length === 0, zuHoch.map(([id]) => id).join(', '));
+}
+
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

@@ -7,11 +7,11 @@ import { el, clear, formatPrescription, formatRest, DAY_LABEL } from './dom.js';
 import { getExercise } from '../data/exercises.js';
 import { applyLevel, effectiveLevel, describeLevel } from '../core/progression.js';
 import { boulderDaysWarning, anordnungsHinweis } from '../core/schedule.js';
-import { hinweis as scheibenHinweis } from '../core/plates.js';
+import { hinweis as scheibenHinweis, hinweisKurzhantel } from '../core/plates.js';
 import { videoBlock } from './videoView.js';
 import { icon, iconFact } from './icons.js';
 
-function exerciseRow(item, i, levels, stange = 8) {
+function exerciseRow(item, i, levels, stange = 8, griff = 2) {
   const ex = getExercise(item.ex);
   if (!ex) return null;
 
@@ -27,9 +27,12 @@ function exerciseRow(item, i, levels, stange = 8) {
       : null
   );
 
-  // Nur die Langhantel braucht eine Scheibenangabe; Weste und Kurzhanteln nicht.
-  const scheiben = item.ex.startsWith('sz_') && shown.load
-    ? scheibenHinweis(shown.load, stange) : null;
+  // Scheibenangabe für alles, was beladen wird: Langhantel wie
+  // Kurzhantel. Die Weste braucht keine, da steckt man Gewichte ein.
+  const scheiben = !shown.load ? null
+    : item.ex.startsWith('sz_') ? scheibenHinweis(shown.load, stange)
+    : ex.paar !== undefined ? hinweisKurzhantel(shown.load, griff, ex.paar)
+    : null;
   const meta = item.note || '';
 
   // Der Kennstreifen sagt im Vorbeiscrollen, worum es geht: Finger,
@@ -146,7 +149,7 @@ export function renderPlan(root, ctx) {
       root.appendChild(el('p.sectiontitle', { text: 'Aufwärmen' }));
       const ol = el('ol.exlist');
       session.warmup.forEach((id, i) => {
-        const row = exerciseRow({ ex: id, type: 'free' }, i, levels, settings.stangengewicht);
+        const row = exerciseRow({ ex: id, type: 'free' }, i, levels, settings.stangengewicht, settings.kurzhantelgewicht);
         if (row) ol.appendChild(row);
       });
       root.appendChild(ol);
@@ -155,7 +158,7 @@ export function renderPlan(root, ctx) {
     root.appendChild(el('p.sectiontitle', { text: 'Hauptteil' }));
     const ol = el('ol.exlist');
     session.items.forEach((item, i) => {
-      const row = exerciseRow(item, i, levels, settings.stangengewicht);
+      const row = exerciseRow(item, i, levels, settings.stangengewicht, settings.kurzhantelgewicht);
       if (row) ol.appendChild(row);
     });
     root.appendChild(ol);
@@ -164,7 +167,7 @@ export function renderPlan(root, ctx) {
   if (week.daily) {
     root.appendChild(el('p.sectiontitle', { text: 'Täglich zusätzlich' }));
     const ol = el('ol.exlist');
-    const row = exerciseRow(week.daily, 0, levels, settings.stangengewicht);
+    const row = exerciseRow(week.daily, 0, levels, settings.stangengewicht, settings.kurzhantelgewicht);
     if (row) ol.appendChild(row);
     root.appendChild(ol);
     root.appendChild(el('div.note', {

@@ -5,6 +5,7 @@
 import { el, clear, DAY_LABEL, num, statTile, abschnitt } from './dom.js';
 import { icon } from './icons.js';
 import { balken, latte } from './gauges.js';
+import { maxKurzhantel } from '../core/plates.js';
 import { einrichtung as spotifyEinrichtung } from './spotifyView.js';
 import { getExercise, GROUPS } from '../data/exercises.js';
 import { effectiveLevel, describeLevel, daysSince, weekAdvice } from '../core/progression.js';
@@ -207,6 +208,20 @@ export function renderSettings(root, ctx) {
       onclick: () => onChange({ ...settings, stangengewicht: Number(stangeFeld.value) || 8 })
     }))));
 
+  /* ---- Kurzhanteln ---- */
+  const griffFeld = el('input.input', {
+    type: 'number', step: '0.1', min: '0.5', max: '10',
+    inputmode: 'decimal', value: String(settings.kurzhantelgewicht ?? 2)
+  });
+  root.appendChild(abschnitt('Kurzhanteln', icon('hantel', 17),
+    el('div.note', { text: `Eigengewicht einer Kurzhantelstange ohne Scheiben. Daraus rechnet die App die Scheiben je Ende aus. Weil dieselben Scheiben auch auf die SZ-Stange passen, teilen sich beide den Vorrat: Als Paar sind ${num(maxKurzhantel(settings.kurzhantelgewicht ?? 2, true))} kg je Hantel möglich, eine einzelne Hantel geht bis ${num(maxKurzhantel(settings.kurzhantelgewicht ?? 2, false))} kg.` }),
+    el('p.hint', { text: 'Der Unterschied kommt daher, dass ein Paar vier Enden hat und jede Scheibengrösse deshalb in Vierergruppen gebraucht wird — bei sechs Zweieinhalbern bleiben zwei liegen.' }),
+    griffFeld,
+    el('div.btnrow', {}, el('button.btn', {
+      type: 'button', text: 'Griffgewicht speichern',
+      onclick: () => onChange({ ...settings, kurzhantelgewicht: Number(griffFeld.value) || 2 })
+    }))));
+
   /* ---- Wiedereinstieg ---- */
   const rehabAktiv = Boolean(ctx.rehab?.aktiv);
   const st = rehabAktiv ? stufeVon(ctx.rehab) : null;
@@ -255,6 +270,6 @@ export function renderSettings(root, ctx) {
   root.appendChild(el('div', { id: 'sync-slot' }));
 
   root.appendChild(abschnitt('Über', icon('kalender', 17),
-    el('div.note', { text: 'Trainingsplan für den Weg von Font 7a Richtung 7c. 14 Wochen in vier Blöcken, ausgelegt auf Beastmaker 2000, SZ-Langhantel mit rund 50 kg Scheiben, Kurzhanteln bis 10 kg, Parallelbar, 20-kg-Weste und Türbänder. Alle Langhantel-Lasten verstehen sich inklusive Stangengewicht.' }),
+    el('div.note', { text: 'Trainingsplan für den Weg von Font 7a Richtung 7c. 14 Wochen in vier Blöcken, ausgelegt auf Beastmaker 2000, SZ-Stange und Kurzhanteln mit einem gemeinsamen Satz von 42 kg Scheiben, Parallelbarren, 20-kg-Weste und Türbänder. Alle Lastangaben verstehen sich inklusive Stange beziehungsweise Griff.' }),
     el('div', { id: 'version-slot', style: 'margin-top:12px' })));
 }

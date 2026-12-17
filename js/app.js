@@ -28,7 +28,7 @@ import { aktuelleLast } from './core/metrics.js';
 import * as rehab from './core/rehab.js';
 
 /** Wird bei jeder Veröffentlichung hochgezählt, zusammen mit CACHE in sw.js. */
-export const APP_VERSION = '2.7.0';
+export const APP_VERSION = '2.7.1';
 
 /* Icons als SVG statt als Schriftzeichen: Zeichen wie ▤ oder ⚙ werden je
    nach Gerät unterschiedlich oder gar nicht dargestellt. */
@@ -476,8 +476,18 @@ async function nachUpdateSuchen() {
   if (!swRegistration) { meldung('Diese Fassung läuft ohne Service Worker.', true); return; }
   try {
     await swRegistration.update();
+
+    // update() ist fertig, sobald die Prüfung durch ist — nicht, sobald
+    // eine gefundene Fassung installiert wurde. Vorher meldete die App
+    // deshalb "du hast die aktuelle Fassung", während im Hintergrund
+    // noch die neue geladen wurde. Jetzt zählt, ob eine zweite Fassung
+    // in der Registrierung steht.
+    if (swRegistration.installing || swRegistration.waiting) {
+      meldung('Neue Version gefunden, wird geladen …');
+      return;
+    }
     meldung(app.updateReady
-      ? 'Neue Version gefunden.'
+      ? 'Neue Version bereit — lade die App neu.'
       : 'Kein Update gefunden — du hast die aktuelle Fassung.');
   } catch {
     meldung('Suche fehlgeschlagen. Bist du online?', true);
@@ -547,6 +557,22 @@ function init() {
     window.addEventListener('load', async () => {
       try {
         swRegistration = await navigator.serviceWorker.register('./sw.js');
+
+        // Bei jedem Start selbst nachsehen. Ohne das prüft der Browser
+        // eine installierte App kaum noch, und eine neue Fassung kam
+        // schlicht nie an.
+        swRegistration.update().catch(() => {});
+
+        // Und jedes Mal, wenn die App wieder in den Vordergrund kommt.
+        // Nicht öfter als alle zehn Minuten: Die Prüfung ist zwar
+        // billig, aber im Keller ohne Netz auch sinnlos.
+        let zuletztGeprueft = Date.now();
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState !== 'visible') return;
+          if (Date.now() - zuletztGeprueft < 600000) return;
+          zuletztGeprueft = Date.now();
+          swRegistration?.update().catch(() => {});
+        });
 
         // Übernimmt ein neuer Service Worker, ist die neue Fassung im Cache.
         // Bewusst kein automatisches Neuladen: Das würde mitten in einer

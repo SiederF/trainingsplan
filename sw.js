@@ -7,7 +7,7 @@
  * activate-Schritt die alten Caches auf.
  */
 
-const CACHE = 'trainingsplan-v22';
+const CACHE = 'trainingsplan-v23';
 
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',

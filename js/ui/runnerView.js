@@ -82,8 +82,14 @@ export function renderRunner(root, ctx) {
   root = { appendChild: n => kern.appendChild(n) };
 
   // ---- Kopf ----
+  // Die Musik sitzt in der Kopfzeile, nicht am Seitenende: Dort unten
+  // lag sie unter dem Hauptknopf am Bildschirmrand und war mitten im
+  // Training praktisch nicht zu finden.
   root.appendChild(el('div.runner', {},
-    el('p.runner__step', { text: `Übung ${workout.state.index + 1} von ${workout.state.items.length}` }),
+    el('div.runner__topzeile', {},
+      el('p.runner__step', { text: `Übung ${workout.state.index + 1} von ${workout.state.items.length}` }),
+      musikBlock({ kompakt: true })
+    ),
     el('h2.runner__name', { text: ex.name })
   ));
 
@@ -236,7 +242,6 @@ export function renderRunner(root, ctx) {
   // eingeklappt: wer die Ausführung nachsehen will, findet es, alle
   // anderen bleiben beim Zählen ungestört.
   root.appendChild(videoBlock({ exerciseId: item.ex, name: ex.name, kompakt: true }));
-  root.appendChild(musikBlock({ kompakt: true }));
 
   // ---- Navigation ----
   root.appendChild(el('div.btnrow', {},

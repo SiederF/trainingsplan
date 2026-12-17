@@ -22,11 +22,14 @@ import { gespeichert, merken, entfernen, playerUrl, seitenUrl, hoehe, TYP_NAME }
 let rahmen = null;
 let rahmenFuer = null;
 
-function spieler(quelle) {
-  const schluessel = quelle.typ + ':' + quelle.id;
+function spieler(quelle, kompakt) {
+  const schluessel = quelle.typ + ':' + quelle.id + (kompakt ? ':k' : '');
   if (rahmen && rahmenFuer === schluessel) return rahmen;
 
-  rahmen = el('div.musik__frame', { style: `height:${hoehe(quelle)}px` },
+  // Im Training die flache Fassung: Spotify richtet sich nach der Höhe
+  // und zeigt bei 152 px nur Titel und Abspielleiste statt der ganzen
+  // Liste. Zwischen Übungskopf und Stellrad ist nicht mehr Platz.
+  rahmen = el('div.musik__frame', { style: `height:${kompakt ? 152 : hoehe(quelle)}px` },
     el('iframe', {
       src: playerUrl(quelle), title: 'Spotify-Player',
       allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',
@@ -70,19 +73,19 @@ export function musikBlock({ kompakt = false, onChange } = {}) {
 
   function eingeklappt(quelle) {
     const halter = el('div');
-    const schalter = el('button.ex__toggle', {
-      type: 'button', text: TYP_NAME[quelle.typ] + ' abspielen',
+    const schalter = el('button.musikbtn', {
+      type: 'button', 'aria-label': 'Musik',
       onclick: () => {
         clear(halter);
-        halter.appendChild(spieler(quelle));
+        halter.appendChild(spieler(quelle, true));
         halter.appendChild(el('button.ex__toggle', {
-          type: 'button', text: 'Player einklappen',
+          type: 'button', text: 'Musik einklappen',
           // Nur aushängen, nicht zerstören: Der iframe behält so seinen
           // Abspielzustand, wenn man ihn später wieder aufklappt.
           onclick: () => { clear(halter); halter.appendChild(schalter); }
         }));
       }
-    });
+    }, icon('play', 15), 'Musik');
     halter.appendChild(schalter);
     wurzel.appendChild(halter);
   }

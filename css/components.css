@@ -1061,3 +1061,25 @@
 .overlay__wake { font-size: var(--fs-xs); color: var(--c-text-faint); }
 .overlay .btnrow { width: 100%; gap: var(--sp-3); }
 .overlay .btnrow .btn { flex: 1; min-height: 56px; }
+
+/* Musikknopf in der Kopfzeile des Trainings. */
+.runner__topzeile {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--sp-3); min-height: 34px;
+}
+.runner__topzeile .musik { margin-top: 0; flex: none; }
+.runner__topzeile .musik__frame { margin-top: var(--sp-2); }
+.musikbtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 34px; padding: 0 var(--sp-3);
+  border: 1px solid var(--c-line); border-radius: var(--r-pill);
+  background: var(--c-surface); color: var(--c-text-muted);
+  font-size: var(--fs-xs); font-weight: var(--fw-medium);
+}
+.musikbtn:hover { color: var(--c-text); border-color: var(--c-text-dim); }
+/* Geöffnet rutscht der Player auf eine eigene Zeile. Blieb er in der
+   Reihe, stand er neben "Übung 1 von 8" und schob die Zeile schief. */
+.runner__topzeile { flex-wrap: wrap; }
+.runner__topzeile .musik:has(.musik__frame) { flex: 1 0 100%; order: 2; }
+.runner__topzeile .musik:has(.musik__frame) .musik__frame { margin-top: var(--sp-3); }
+.runner__topzeile .musik .ex__toggle { margin-top: var(--sp-2); }

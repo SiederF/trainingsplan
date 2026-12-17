@@ -130,7 +130,7 @@ export function exportAll() {
     settings: loadSettings(), levels: loadLevels(),
     log: loadLog(), completed: loadCompleted(),
     rehab: loadRehab(), weights: loadWeights(), boulders: loadBoulders(),
-    videos: read('videos', {})
+    videos: read('videos', {}), musik: read('musik', null)
   };
 }
 
@@ -144,8 +144,9 @@ export function importAll(data) {
   if (data.weights)   write('weights', data.weights);
   if (data.boulders)  write('boulders', data.boulders);
   if (data.videos)    write('videos', data.videos);
+  if (data.musik)     write('musik', data.musik);
 }
 
 export function resetAll() {
-  ['settings', 'levels', 'log', 'completed', 'rehab', 'weights', 'boulders', 'activeWorkout', 'videos'].forEach(remove);
+  ['settings', 'levels', 'log', 'completed', 'rehab', 'weights', 'boulders', 'activeWorkout', 'videos', 'musik'].forEach(remove);
 }

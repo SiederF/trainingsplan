@@ -44,6 +44,9 @@
   --c-accent-ink:  #04161b;
   --c-accent-soft: #11363f;
   --c-accent-glow: rgba(39, 179, 212, .28);
+  --c-glow-2:      rgba(94, 130, 170, .18);   /* zweiter Schein, kühler */
+  --c-topo:        #4e6a74;                   /* Höhenlinien */
+  --topo-staerke:  .34;
   --c-rest:        #7fa86b;   /* Pause */
   --c-warn:        #d98e4a;   /* Hinweis, Rückstufung */
   --c-alert:       #d1624f;   /* Schmerz, Abbruch */
@@ -116,7 +119,10 @@
     --c-accent:      #0b7d95;
     --c-accent-ink:  #ffffff;
     --c-accent-soft: #d6eff4;
-    --c-accent-glow: rgba(11, 125, 149, .2);
+    --c-accent-glow: rgba(11, 125, 149, .14);
+    --c-glow-2:      rgba(70, 110, 150, .12);
+    --c-topo:        #7f949d;
+    --topo-staerke:  .30;
     --c-rest:        #4a7338;
     --c-warn:        #96601f;
     --c-alert:       #a63c2b;

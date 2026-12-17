@@ -1,0 +1,128 @@
+/**
+ * musikView.js — der Spotify-Player für Startseite und Training.
+ *
+ * Zwei Zustände wie beim Beispielvideo: Ist eine Quelle hinterlegt,
+ * steht der Player da; sonst ein Feld für den Link. Im Training ist er
+ * eingeklappt, damit er dem Satz nicht die Fläche nimmt.
+ *
+ * Der iframe wird bewusst nur einmal erzeugt und nicht bei jedem
+ * Neuzeichnen ersetzt — sonst stoppt die Musik nach jedem abgehakten
+ * Satz, weil das Element austauscht wird.
+ */
+
+import { el, clear } from './dom.js';
+import { icon } from './icons.js';
+import { gespeichert, merken, entfernen, playerUrl, seitenUrl, hoehe, TYP_NAME } from '../core/musik.js';
+
+/* Der laufende Player überlebt das Neuzeichnen der Ansicht.
+   Achtung bei Änderungen: appendChild verschiebt einen Knoten, statt ihn
+   zu kopieren. Existieren zwei Blöcke gleichzeitig, wandert der Player
+   zum zuletzt gezeichneten — deshalb zeichnet der Block sich selbst neu
+   und löst kein Neuzeichnen der ganzen Seite aus. */
+let rahmen = null;
+let rahmenFuer = null;
+
+function spieler(quelle) {
+  const schluessel = quelle.typ + ':' + quelle.id;
+  if (rahmen && rahmenFuer === schluessel) return rahmen;
+
+  rahmen = el('div.musik__frame', { style: `height:${hoehe(quelle)}px` },
+    el('iframe', {
+      src: playerUrl(quelle), title: 'Spotify-Player',
+      allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',
+      loading: 'lazy', referrerpolicy: 'strict-origin-when-cross-origin'
+    }));
+  rahmenFuer = schluessel;
+  return rahmen;
+}
+
+/** Nach dem Entfernen einer Quelle muss auch der Player weg. */
+function vergessen() { rahmen = null; rahmenFuer = null; }
+
+/**
+ * @param {object} o
+ *  kompakt  true im Training: eingeklappt
+ *  onChange nach Hinterlegen oder Entfernen
+ */
+export function musikBlock({ kompakt = false, onChange } = {}) {
+  const wurzel = el('div.musik');
+  zeichne();
+  return wurzel;
+
+  function zeichne() {
+    clear(wurzel);
+    const quelle = gespeichert();
+    if (quelle) kompakt ? eingeklappt(quelle) : offen(quelle);
+    else kompakt ? hinweisKompakt() : eingabe();
+  }
+
+  function offen(quelle) {
+    wurzel.appendChild(spieler(quelle));
+    wurzel.appendChild(el('div.musik__foot', {},
+      el('a', { href: seitenUrl(quelle), target: '_blank', rel: 'noopener',
+                text: 'In Spotify öffnen' }),
+      el('button.ex__toggle', {
+        type: 'button', text: 'Andere Musik',
+        onclick: () => { entfernen(); vergessen(); onChange?.(); zeichne(); }
+      })
+    ));
+  }
+
+  function eingeklappt(quelle) {
+    const halter = el('div');
+    const schalter = el('button.ex__toggle', {
+      type: 'button', text: TYP_NAME[quelle.typ] + ' abspielen',
+      onclick: () => {
+        clear(halter);
+        halter.appendChild(spieler(quelle));
+        halter.appendChild(el('button.ex__toggle', {
+          type: 'button', text: 'Player einklappen',
+          // Nur aushängen, nicht zerstören: Der iframe behält so seinen
+          // Abspielzustand, wenn man ihn später wieder aufklappt.
+          onclick: () => { clear(halter); halter.appendChild(schalter); }
+        }));
+      }
+    });
+    halter.appendChild(schalter);
+    wurzel.appendChild(halter);
+  }
+
+  function eingabe() {
+    const feld = el('input.input', {
+      type: 'url', inputmode: 'url', placeholder: 'Spotify-Link einfügen',
+      'aria-label': 'Spotify-Link'
+    });
+    const fehler = el('p.hint', { hidden: true });
+
+    const speichern = () => {
+      try {
+        merken(feld.value);
+        vergessen();
+        fehler.hidden = true;
+        onChange?.();
+        zeichne();
+      } catch (err) {
+        fehler.textContent = err.message;
+        fehler.hidden = false;
+      }
+    };
+    feld.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); speichern(); } });
+
+    wurzel.appendChild(el('p.hint', {
+      text: 'Playlist, Album oder Titel aus Spotify: Teilen → Link kopieren. Der Player braucht Internet; ohne angemeldetes Spotify im Browser spielt er nur die 30-Sekunden-Ausschnitte.'
+    }));
+    wurzel.appendChild(feld);
+    wurzel.appendChild(el('div.btnrow', {},
+      el('button.btn', { type: 'button', text: 'Musik merken', onclick: speichern })));
+    wurzel.appendChild(fehler);
+  }
+
+  function hinweisKompakt() {
+    wurzel.appendChild(el('p.hint', {
+      text: 'Keine Musik hinterlegt — auf der Startseite lässt sich eine Playlist eintragen.'
+    }));
+  }
+}
+
+/** Sinnbild plus Titel für die Kartenüberschrift. */
+export const musikIkon = () => icon('flamme', 17);

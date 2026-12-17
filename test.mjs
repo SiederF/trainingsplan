@@ -835,5 +835,58 @@ const logProbe = [
 ok('Drei Zeitfenster stehen zur Wahl', FENSTER.length === 3);
 ok('Gesamt ist als 0 kodiert', FENSTER.some(f => f.id === 0));
 
+
+/* ---------- 25. Spotify-Quelle ---------- */
+import { quelleAus, merken as musikMerken, gespeichert, entfernen as musikWeg,
+         playerUrl as musikUrl, hoehe } from './js/core/musik.js';
+
+section('25. Spotify-Quelle');
+resetAll();
+
+const PID = '37i9dQZF1DXcBWIGoYBM5M';
+
+ok('Playlist-Adresse wird erkannt', (() => {
+  const q = quelleAus(`https://open.spotify.com/playlist/${PID}`);
+  return q && q.typ === 'playlist' && q.id === PID;
+})());
+ok('Ländercode in der Adresse stört nicht', (() => {
+  const q = quelleAus(`https://open.spotify.com/intl-de/album/${PID}?si=abc`);
+  return q && q.typ === 'album' && q.id === PID;
+})());
+ok('Teilen-Parameter stören nicht',
+   quelleAus(`https://open.spotify.com/track/${PID}?si=xy&utm_source=copy`)?.typ === 'track');
+ok('URI-Form wird erkannt', quelleAus(`spotify:playlist:${PID}`)?.id === PID);
+ok('Podcast wird erkannt', quelleAus(`spotify:show:${PID}`)?.typ === 'show');
+
+ok('Leere Eingabe ergibt nichts', quelleAus('') === null && quelleAus(null) === null);
+ok('Fremde Adresse ergibt nichts', quelleAus('https://music.apple.com/playlist/123') === null);
+ok('Nicht einbettbare Seiten werden abgelehnt',
+   quelleAus(`https://open.spotify.com/user/${PID}`) === null);
+ok('Zu kurze Kennung wird abgelehnt', quelleAus('https://open.spotify.com/playlist/abc') === null);
+
+ok('Noch nichts hinterlegt', gespeichert() === null);
+musikMerken(`https://open.spotify.com/playlist/${PID}`);
+ok('Quelle wird hinterlegt', gespeichert()?.id === PID);
+
+let musikFehler = false;
+try { musikMerken('irgendwas'); } catch { musikFehler = true; }
+ok('Unbrauchbare Eingabe wird abgelehnt', musikFehler);
+ok('Nach dem Fehler steht die alte Quelle noch', gespeichert()?.id === PID);
+
+ok('Player zeigt auf die Einbettung',
+   musikUrl({ typ: 'playlist', id: PID }) ===
+   `https://open.spotify.com/embed/playlist/${PID}?utm_source=generator&theme=0`);
+ok('Einzeltitel brauchen weniger Höhe als Listen',
+   hoehe({ typ: 'track' }) < hoehe({ typ: 'playlist' }));
+
+{
+  const sicherung = exportAll();
+  ok('Musik ist in der Sicherung enthalten', sicherung.musik?.id === PID);
+}
+
+musikWeg();
+ok('Entfernen wirkt', gespeichert() === null);
+resetAll();
+
 console.log(`\n${pass} Prüfungen bestanden, ${fail} fehlgeschlagen.`);
 process.exit(fail ? 1 : 0);

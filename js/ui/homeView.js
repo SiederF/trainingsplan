@@ -11,6 +11,7 @@
 import { el, clear, num } from './dom.js';
 import { icon, iconFact } from './icons.js';
 import { ring, balken, latte } from './gauges.js';
+import { musikBlock } from './musikView.js';
 import { FENSTER, uebersicht, serie, proWoche, wochenfortschritt, tageSeitLetzter } from '../core/stats.js';
 import { hangProzent, einordnung, kiloBis, BENCHMARKS } from '../core/metrics.js';
 import { bestenGrad, ZIELGRAD } from '../core/climbing.js';
@@ -85,6 +86,17 @@ export function renderHome(root, ctx) {
       zahl(String(u.felstage), u.felstage === 1 ? 'Felstag' : 'Felstage')
     )
   ));
+
+  /* ---- Musik ----------------------------------------------------- */
+  root.appendChild(el('div.card.sect', {},
+    el('div.sect__kopf', {},
+      el('span.sect__ikon', {}, icon('play', 16)),
+      el('h3.sect__titel', { text: 'Musik' })),
+    // Kein onChange, das die Seite neu zeichnet: Der Block zeichnet sich
+    // selbst. Zeichnete die Seite zusätzlich neu, entstünde für einen
+    // Moment ein zweiter Block, und da appendChild den Knoten verschiebt,
+    // landete der laufende Player im bereits verworfenen Baum.
+    musikBlock()));
 
   /* ---- Zeitfenster ---------------------------------------------- */
   const segment = el('div.seg', { role: 'tablist' });

@@ -11,6 +11,7 @@ import { RATINGS } from '../core/progression.js';
 import { zielwert } from '../core/workout.js';
 import { hinweis as scheibenHinweis } from '../core/plates.js';
 import { videoBlock } from './videoView.js';
+import { musikBlock } from './musikView.js';
 import { icon } from './icons.js';
 
 /**
@@ -215,6 +216,7 @@ export function renderRunner(root, ctx) {
   // eingeklappt: wer die Ausführung nachsehen will, findet es, alle
   // anderen bleiben beim Zählen ungestört.
   root.appendChild(videoBlock({ exerciseId: item.ex, name: ex.name, kompakt: true }));
+  root.appendChild(musikBlock({ kompakt: true }));
 
   // ---- Navigation ----
   root.appendChild(el('div.btnrow', {},

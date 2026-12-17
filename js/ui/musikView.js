@@ -60,10 +60,16 @@ export function musikBlock({ kompakt = false, onChange } = {}) {
   }
 
   function offen(quelle) {
+    // Der Knopf steht über dem Player: Mit installierter Spotify-App ist
+    // er der bessere Weg, und das soll man sehen, ohne zu suchen.
+    wurzel.appendChild(el('a.btn.btn--primary.btn--wide', {
+      href: seitenUrl(quelle), target: '_blank', rel: 'noopener'
+    }, icon('play', 18), 'In Spotify öffnen'));
+    wurzel.appendChild(el('p.hint', {
+      text: 'Öffnet die Spotify-App, falls installiert — volle Titel, Steuerung über die Benachrichtigung. Der Player darunter läuft im Browser und spielt ohne angemeldetes Spotify nur Ausschnitte.'
+    }));
     wurzel.appendChild(spieler(quelle));
     wurzel.appendChild(el('div.musik__foot', {},
-      el('a', { href: seitenUrl(quelle), target: '_blank', rel: 'noopener',
-                text: 'In Spotify öffnen' }),
       el('button.ex__toggle', {
         type: 'button', text: 'Andere Musik',
         onclick: () => { entfernen(); vergessen(); onChange?.(); zeichne(); }
@@ -71,23 +77,18 @@ export function musikBlock({ kompakt = false, onChange } = {}) {
     ));
   }
 
+  // Im Training ein Link, kein eingebetteter Player.
+  //
+  // Wer Spotify auf dem Telefon installiert hat, fährt damit besser: Die
+  // App fängt den Link ab, spielt volle Titel statt der
+  // Dreissig-Sekunden-Ausschnitte, und die Bedienung sitzt danach in der
+  // Benachrichtigung — erreichbar, ohne diese App zu verlassen. Der
+  // eingebettete Player kann beides nicht.
   function eingeklappt(quelle) {
-    const halter = el('div');
-    const schalter = el('button.musikbtn', {
-      type: 'button', 'aria-label': 'Musik',
-      onclick: () => {
-        clear(halter);
-        halter.appendChild(spieler(quelle, true));
-        halter.appendChild(el('button.ex__toggle', {
-          type: 'button', text: 'Musik einklappen',
-          // Nur aushängen, nicht zerstören: Der iframe behält so seinen
-          // Abspielzustand, wenn man ihn später wieder aufklappt.
-          onclick: () => { clear(halter); halter.appendChild(schalter); }
-        }));
-      }
-    }, icon('play', 15), 'Musik');
-    halter.appendChild(schalter);
-    wurzel.appendChild(halter);
+    wurzel.appendChild(el('a.musikbtn', {
+      href: seitenUrl(quelle), target: '_blank', rel: 'noopener',
+      'aria-label': 'Musik in Spotify öffnen'
+    }, icon('play', 15), 'Musik'));
   }
 
   function eingabe() {
@@ -112,7 +113,7 @@ export function musikBlock({ kompakt = false, onChange } = {}) {
     feld.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); speichern(); } });
 
     wurzel.appendChild(el('p.hint', {
-      text: 'Playlist, Album oder Titel aus Spotify: Teilen → Link kopieren. Der Player braucht Internet; ohne angemeldetes Spotify im Browser spielt er nur die 30-Sekunden-Ausschnitte.'
+      text: 'Playlist, Album oder Titel aus Spotify: Teilen → Link kopieren. Danach genügt ein Tipp, um sie in deiner Spotify-App zu starten.'
     }));
     wurzel.appendChild(feld);
     wurzel.appendChild(el('div.btnrow', {},

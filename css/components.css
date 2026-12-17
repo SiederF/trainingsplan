@@ -1083,3 +1083,6 @@
 .runner__topzeile .musik:has(.musik__frame) { flex: 1 0 100%; order: 2; }
 .runner__topzeile .musik:has(.musik__frame) .musik__frame { margin-top: var(--sp-3); }
 .runner__topzeile .musik .ex__toggle { margin-top: var(--sp-2); }
+/* Der Musikknopf im Training ist ein Link, kein Schalter. */
+a.musikbtn { text-decoration: none; }
+.musik .btn--wide + .hint { margin-bottom: var(--sp-3); }

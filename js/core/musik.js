@@ -57,6 +57,13 @@ export function entfernen() { write(KEY, null); }
 export const playerUrl = ({ typ, id }) =>
   `https://open.spotify.com/embed/${typ}/${id}?utm_source=generator&theme=0`;
 
+/**
+ * Normale Adresse. Ist die Spotify-App installiert, fängt sie den Link
+ * ab und spielt in der App — volle Titel, Bedienung über die
+ * Benachrichtigung, kein angemeldeter Browser nötig. Ohne App öffnet
+ * sich die Webseite. Deshalb diese Adresse und nicht spotify:…, das
+ * ohne installierte App ins Leere läuft.
+ */
 export const seitenUrl = ({ typ, id }) => `https://open.spotify.com/${typ}/${id}`;
 
 /** Wie hoch der Player sein muss. Einzeltitel kommen mit weniger aus. */

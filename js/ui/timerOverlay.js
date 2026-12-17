@@ -34,11 +34,16 @@ export function createTimerOverlay({ onOpen, onClose }) {
   const pauseBtn = el('button.btn', { type: 'button', text: 'Pause' });
   const stopBtn = el('button.btn.btn--primary', { type: 'button', text: 'Beenden' });
 
+  // Dreiteilung statt loser Folge: Kopf, Mitte, Fuss teilen sich die
+  // Bildschirmhöhe. Vorher verteilte space-between die sechs Elemente
+  // einzeln, und zwischen Phase und Ring klaffte eine leere Fläche,
+  // während Beschriftung und Knöpfe unten zusammenrückten.
   const root = el('div.overlay', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Timer', hidden: true },
-    phase, rounds,
-    el('div.dial', {}, svg, digits),
-    label, wake,
-    el('div.btnrow', {}, pauseBtn, stopBtn)
+    el('div.overlay__kopf', {}, phase, rounds, label),
+    el('div.overlay__mitte', {},
+      el('div.dial', {}, svg, digits)),
+    el('div.overlay__fuss', {}, wake,
+      el('div.btnrow', {}, pauseBtn, stopBtn))
   );
 
   const timer = createTimer({

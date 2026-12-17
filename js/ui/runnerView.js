@@ -72,6 +72,15 @@ export function renderRunner(root, ctx) {
   const zaehlbar = workout.isCountable();
   const ziel = zielwert(item);
 
+  // Der Kern füllt die Bildschirmhöhe: Kopf oben, Rad in der Mitte,
+  // Bewertung und Hauptknopf unten am Daumen. Vorher stand alles als
+  // Liste untereinander, und das Rad lag irgendwo in der Mitte des
+  // Scrollbereichs statt dort, wo man hinschaut.
+  const kern = el('div.runner__kern');
+  root.appendChild(kern);
+  const alt_root = root;
+  root = { appendChild: n => kern.appendChild(n) };
+
   // ---- Kopf ----
   root.appendChild(el('div.runner', {},
     el('p.runner__step', { text: `Übung ${workout.state.index + 1} von ${workout.state.items.length}` }),
@@ -137,8 +146,10 @@ export function renderRunner(root, ctx) {
     let wert = ziel;
     let bewertung = 'ok';
 
-    const einheit = item.type === 'hold' ? 'Sekunden gehalten'
-                  : item.type === 'interval' ? 'Durchgänge geschafft' : 'Wiederholungen geschafft';
+    // Ein Wort, nicht zwei: "Wiederholungen geschafft" brach auf dem
+    // Telefon mitten im Wort um — "Wiederholung / en geschafft".
+    const einheit = item.type === 'hold' ? 'Sekunden'
+                  : item.type === 'interval' ? 'Durchgänge' : 'Wiederholungen';
 
     // Stellrad statt Zahlenfeld.
     //
@@ -178,7 +189,12 @@ export function renderRunner(root, ctx) {
           if (!item.rest) return;
 
           if (!warLetzterSatz) {
-            onTimer({ mode: 'countdown', seconds: item.rest, label: ex.name, isRest: true });
+            // Satzstand mit in die Pause: Beim Blick aufs Telefon soll
+            // ohne Zurückblättern klar sein, wie viel noch aussteht.
+            onTimer({
+              mode: 'countdown', seconds: item.rest, isRest: true,
+              label: `${ex.name}\nSatz ${erledigt + 1} von ${gesamt} geschafft`
+            });
             return;
           }
 
@@ -211,6 +227,10 @@ export function renderRunner(root, ctx) {
   if (zaehlbar && erledigt >= gesamt) {
     root.appendChild(el('div.note', { text: 'Alle Sätze erfasst.' }));
   }
+
+  // Ab hier das Zweitrangige, unterhalb des Bildschirmrands: Beispiel,
+  // Navigation, Speichern. Erreichbar durch Wischen, aber nicht im Weg.
+  root = alt_root;
 
   // Beispiel nur als Ergänzung, deshalb unterhalb der Satzsteuerung und
   // eingeklappt: wer die Ausführung nachsehen will, findet es, alle

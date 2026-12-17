@@ -117,9 +117,8 @@ export function videoBlock({ exerciseId, name, suchUrl, kompakt = false, onChang
     wurzel.appendChild(fehler);
   }
 
-  function hinweisKompakt() {
-    wurzel.appendChild(el('p.ex__meta', {
-      text: 'Kein Beispielvideo hinterlegt — im Plan lässt sich eines eintragen.'
-    }));
-  }
+  // Im Training wird nichts angezeigt, solange kein Video hinterlegt ist.
+  // Ein Hinweis direkt unter dem Hauptknopf ist mitten im Satz nur
+  // Störung — eingetragen wird ohnehin im Plan, nicht hier.
+  function hinweisKompakt() {}
 }

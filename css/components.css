@@ -266,8 +266,7 @@
    damit Vollbild und Trainingsansicht nicht wie zwei Apps wirken. */
 .overlay .dial circle { fill: none; stroke-width: 6; }
 .overlay .dial__track { stroke: var(--c-surface-2); }
-.overlay .dial__prog { stroke-linecap: round; filter: drop-shadow(0 0 8px var(--c-accent-glow)); }
-.overlay .dial__prog--rest { filter: drop-shadow(0 0 8px rgba(127, 168, 107, .3)); }
+.overlay .dial__prog { stroke-linecap: round; }
 .overlay__phase {
   padding: 6px 16px; border-radius: var(--r-pill);
   background: var(--c-accent-soft);
@@ -1006,3 +1005,59 @@
   display: flex; align-items: center; gap: var(--sp-4);
   margin-top: var(--sp-2); font-size: var(--fs-xs);
 }
+
+/* ==========================================================================
+   Trainingsmodus und Pause auf Bildschirmhöhe
+
+   Am Telefon standen beide Ansichten als Liste untereinander: das Rad
+   irgendwo in der Mitte des Scrollbereichs, der Hauptknopf weiter unten,
+   darüber und darunter leere Fläche. Jetzt füllt der Kern die Höhe —
+   Kopf oben, Rad in der Mitte, Handlung unten am Daumen.
+   ========================================================================== */
+
+.runner__kern {
+  display: flex; flex-direction: column;
+  /* Kopfzeile, Taskleiste und Innenabstand abgezogen. */
+  min-height: calc(100dvh - var(--tabbar-h) - 150px);
+}
+/* Das Rad nimmt den freien Platz und bleibt mittig. */
+.runner__kern > .counter { flex: 1 1 auto; margin: var(--sp-3) 0; }
+.runner__kern > .btnrow:last-child { margin-top: auto; padding-top: var(--sp-3); }
+
+/* Beschriftung im Rad: ein Wort, das nicht umbricht. Vorher stand dort
+   "Wiederholung / en geschafft". */
+.counter__label {
+  margin-top: 6px; font-size: var(--fs-xs); color: var(--c-text-dim);
+  max-width: none; white-space: nowrap; line-height: 1.2;
+}
+
+/* Tasten in Daumengrösse: 52 px waren am Gerät kleiner als gedacht. */
+.counter { grid-template-columns: 62px minmax(0, 1fr) 62px; }
+.counter__btn { width: 62px; height: 62px; }
+.counter__face { max-width: 220px; }
+
+/* ---------- Pausen-Vollbild ---------- */
+.overlay {
+  justify-content: space-between;
+  padding: calc(var(--sp-6) + env(safe-area-inset-top)) var(--sp-5)
+           calc(var(--sp-6) + env(safe-area-inset-bottom));
+}
+/* Oben die Phase, in der Mitte der Ring, unten die Knöpfe. Die drei
+   Gruppen teilen sich die Höhe, statt zusammengedrängt zu stehen. */
+.overlay__kopf, .overlay__fuss {
+  display: flex; flex-direction: column; align-items: center;
+  gap: var(--sp-2); width: 100%;
+}
+.overlay__mitte {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--sp-4);
+}
+.overlay .dial { width: min(76vw, 320px); }
+.overlay__label {
+  max-width: 24em; font-size: var(--fs-base); color: var(--c-text);
+  line-height: 1.5; white-space: pre-line;
+}
+.overlay__kopf { gap: var(--sp-3); }
+.overlay__wake { font-size: var(--fs-xs); color: var(--c-text-faint); }
+.overlay .btnrow { width: 100%; gap: var(--sp-3); }
+.overlay .btnrow .btn { flex: 1; min-height: 56px; }

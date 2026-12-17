@@ -117,11 +117,8 @@ export function musikBlock({ kompakt = false, onChange } = {}) {
     wurzel.appendChild(fehler);
   }
 
-  function hinweisKompakt() {
-    wurzel.appendChild(el('p.hint', {
-      text: 'Keine Musik hinterlegt — auf der Startseite lässt sich eine Playlist eintragen.'
-    }));
-  }
+  // Wie beim Video: ohne hinterlegte Quelle bleibt das Training leer.
+  function hinweisKompakt() {}
 }
 
 /** Sinnbild plus Titel für die Kartenüberschrift. */
